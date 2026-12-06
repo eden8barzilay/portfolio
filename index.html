@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Eden Barzilay · Visual Designer &amp; Storyteller</title>
+  <meta name="description" content="Eden Barzilay is a visual designer driven by storytelling and creative exploration, working across art direction, visual identity and digital experiences." />
+
+  <script>
+    // The listening room fades up once per visit. Decided before first paint so nothing
+    // flashes; listeningRoom.js removes the class. Safety net: 3s.
+    (function () {
+      try {
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduced && !sessionStorage.getItem('eb:intro')) {
+          sessionStorage.setItem('eb:intro', '1');
+          document.documentElement.classList.add('is-intro');
+          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+          setTimeout(function () { document.documentElement.classList.remove('is-intro'); }, 3000);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Type (the system is css/atelier.css):
+       Instrument Serif: the display voice, used sparingly (statements, section titles, project names).
+       Neue Montreal (self-hosted, css/fonts.css): everything you read and use (body, nav, labels).
+       Fraunces 400: only THE logo (--font-logo), untouched. -->
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet" />
+  <!-- Frank Ruhl Libre: only the seven Hebrew letters on the synesthesia note (subset by text=) -->
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&text=%D7%90%D7%91%D7%92%D7%93%D7%94%D7%95%D7%96&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="/build/assets/room/frames/hi/001.jpg" fetchpriority="high" />
+  <!-- Three.js for the listening room (loaded on demand by js/modules/listeningRoom.js) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="/css/reset.css" />
+  <link rel="stylesheet" href="/css/fonts.css" />
+  <link rel="stylesheet" href="/css/variables.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/media.css" />
+  <link rel="stylesheet" href="/css/nav.css" />
+  <link rel="stylesheet" href="/css/hero.css" />
+  <link rel="stylesheet" href="/css/room.css" />
+  <link rel="stylesheet" href="/css/tracklist.css" />
+  <link rel="stylesheet" href="/css/work-archive.css" />
+  <link rel="stylesheet" href="/css/footer.css" />
+  <link rel="stylesheet" href="/css/editorial.css" /><!-- HOMEPAGE ONLY: statement, interlude, about -->
+  <link rel="stylesheet" href="/css/sound.css" /><!-- HOMEPAGE ONLY: the sticky sound toggle + Deezer credit -->
+  <link rel="stylesheet" href="/css/atelier.css" /><!-- HOMEPAGE ONLY: the art direction (type, colour, texture, layout); last, so it governs -->
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div id="nav-root"></div>
+
+  <main id="main">
+    <!-- Sticky name: fixed top left on the whole page, over the footer too.
+         First screen: one line of welcome + the logo, set on the wall left of the pictures; on
+         scroll the line fades, then the logo shrinks into the top-left corner (stickyName.js). -->
+    <div class="sticky-name" data-sticky-name>
+      <span class="t-label sticky-name__hello" data-name-hello aria-hidden="true">Hi, I’m</span>
+      <span class="t-label sticky-name__aside" data-name-aside aria-hidden="true">Visual designer &amp; storyteller</span>
+      <a class="sticky-name__link" href="/index.html" data-name-link aria-label="Eden Barzilay, back to top">
+        <!-- THE logo: the same .logo markup is used once more, in the footer -->
+        <span class="sticky-name__text logo" aria-hidden="true">
+          <span class="sticky-name__line logo__line">Eden</span>
+          <span class="sticky-name__line logo__line">Barzilay</span>
+        </span>
+      </a>
+    </div>
+
+    <!-- HERO — the listening room (css/room.css, js/modules/listeningRoom.js + listeningRoom3d.js).
+         A tall section with a pinned stage: scrolling moves a camera from the wide room to the
+         turntable, where the record collection can be browsed and played. -->
+    <section class="room" id="hero" aria-label="Listening room" data-tone="#1c0609">
+      <h1 class="sr-only">Hi, I’m Eden Barzilay, visual designer &amp; storyteller</h1>
+
+      <div class="room__stage" data-room-stage tabindex="-1">
+        <!-- the camera path: the first frame of the move is here so it paints straight away; the
+             rest of the move is drawn on a canvas, and the top-down photograph is added, by listeningRoom.js -->
+        <div class="room__photos" data-room-photos aria-hidden="true">
+          <img class="room__shot" data-shot="wide" src="/build/assets/room/frames/hi/001.jpg" width="1916" height="1080" alt="" fetchpriority="high" decoding="async" />
+        </div>
+        <canvas class="room__canvas" data-room-canvas aria-hidden="true"></canvas>
+        <div class="room__fallback" data-room-fallback hidden></div>
+        <div class="room__vignette" aria-hidden="true"></div>
+
+        <!-- No type over the hero: the first screen is the logo ("Welcome, I'm" + the name, in the
+             sticky-name block above). The scroll cue is a line only. -->
+        <p class="room__invite" data-room-invite aria-hidden="true">
+          <span class="room__invite-line"></span>
+        </p>
+
+        <!-- Shown once the collection is up -->
+        <div class="room__ui" data-room-ui inert>
+          <!-- the tonearm can be moved by hand: a cue on the record, pointing at the needle
+               (placed on the photograph by listeningRoom.js; gone once the arm has been used) -->
+          <div class="room__drag" data-room-drag aria-hidden="true">
+            <svg class="room__drag-arrow" viewBox="0 0 90 30" focusable="false">
+              <path d="M3 25 C 30 27, 60 22, 84 6" />
+              <path d="M74.5 5.2 L 85 5 L 81.5 14.5" />
+            </svg>
+            <span class="room__drag-word">Drag</span>
+          </div>
+          <!-- above the collection, on the left: the heading, and under it the browsing cue in the
+               same hand as "Drag" (placed by listeningRoom.js; the cue goes once the visitor has
+               moved through the records, the heading stays) -->
+          <div class="room__pick" data-room-pick>
+            <p class="room__heading">Pick a record, any record.</p>
+            <!-- an arrow either way, in the hand of the "Drag" cue: the records go round in both directions -->
+            <div class="room__swipe" data-room-swipe aria-hidden="true">
+              <svg class="room__drag-arrow room__swipe-arrow room__swipe-arrow--prev" viewBox="0 0 64 26" focusable="false">
+                <path d="M60 20 C 44 6, 22 5, 5 14" />
+                <path d="M13.5 6.5 L 4.5 14.5 L 15.5 18" />
+              </svg>
+              <span class="room__drag-word room__swipe-word"><span class="hint-pointer">Scroll or drag to browse</span><span class="hint-touch">Swipe to browse</span></span>
+              <svg class="room__drag-arrow room__swipe-arrow room__swipe-arrow--next" viewBox="0 0 64 26" focusable="false">
+                <path d="M4 20 C 20 6, 42 5, 59 14" />
+                <path d="M50.5 6.5 L 59.5 14.5 L 48.5 18" />
+              </svg>
+            </div>
+          </div>
+          <div class="room__browse">
+            <button class="room__arrow" type="button" data-room-prev aria-label="Previous record">←</button>
+            <div class="room__now">
+              <p class="room__caption" data-room-caption aria-live="polite"></p>
+            </div>
+            <button class="room__arrow" type="button" data-room-next aria-label="Next record">→</button>
+            <button class="room__play" type="button" data-room-play>Play</button>
+            <a class="room__deezer" href="https://www.deezer.com" target="_blank" rel="noopener" aria-label="Music previews by Deezer (opens deezer.com)" data-deezer-mark></a>
+          </div>
+          <button class="room__exit" type="button" data-room-exit>Continue exploring <span aria-hidden="true">↓</span></button>
+          <!-- the previews are Deezer's: its complete logo (heart mark + wordmark) by the records, where Play used to be (2026-12-06; Play stays for keyboard users only, see room.css). The sound (needle,
+               crackle, preview: js/modules/turntableAudio.js) is paused / resumed with the sticky
+               three-line toggle (js/modules/soundToggle.js) -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HOMEPAGE ONLY (art direction: css/atelier.css; motion: js/modules/motion.js + atelier.js) =====
+         The chapters alternate dark and light: prologue (burgundy, straight out of the room) ·
+         Side A (paper) · Selected work (a wine title band, then the list on warm white) ·
+         interlude (the dark, dramatic moment) · About + its footnotes (ivory) · the footer (paper).
+         Each chapter names its colour (data-tone); the page's ground eases from one to the next as
+         the chapters pass the middle of the screen (js/modules/pageTone.js), so there are no hard seams.
+         Large statements use data-reveal="statement": their lines rise and sharpen with the scroll. -->
+
+    <!-- Prologue: the statement, still in the dark of the room; the one sentence of what I do
+         answers it below, set off to the right -->
+    <section class="statement" id="statement" aria-label="Introduction" data-dark-band data-tone="#22060b">
+      <div class="container statement__inner" data-recede>
+        <p class="statement__text" data-reveal="statement">Here to <em>catch</em> your eye and <em>keep</em> your attention.</p>
+        <p class="statement__desc" data-reveal="lines">Driven by storytelling and creative exploration, I work across art direction, visual identity and digital experiences.</p>
+      </div>
+    </section>
+
+    <!-- Side A: what I do, the tracklist (js/modules/tracklist.js, js/data/tracks.js) -->
+    <section class="tracks" id="what-i-do" aria-labelledby="tracks-title" data-tone="#ece3d3">
+      <div class="container" id="tracks-root"></div>
+    </section>
+
+    <!-- Selected work: a title band, then the projects as strips (js/modules/workArchive.js) -->
+    <section class="work" id="work" aria-label="Selected work">
+      <div id="work-archive-root"></div>
+    </section>
+
+    <!-- Interlude: the dark, dramatic moment between the work and the person -->
+    <section class="interlude" id="interlude" aria-label="Interlude" data-dark-band data-tone="#140b09">
+      <div class="container interlude__inner" data-recede>
+        <p class="interlude__line" data-reveal="statement">Behind the visuals, there’s always a&nbsp;<em>story</em>, <br class="interlude__br" />and usually a <em>soundtrack</em>.</p>
+      </div>
+    </section>
+
+    <!-- 03 About: the liner notes. An asymmetric page: the sentence, the portrait set low on the
+         left, the reading column on the right, the question as a pull line, then the coda. -->
+    <section class="about" id="about" aria-labelledby="about-title" data-tone="#f3ecdf">
+      <div class="container about__grid">
+        <h2 class="about__intro" id="about-title" data-reveal="statement">I’m Eden Barzilay, a <em>visual designer</em> and <em>creative thinker</em> interested in the space between what we <em>see</em> and what we <em>feel</em>.</h2>
+
+        <figure class="about__portrait">
+          <!-- on hover, the print is "dodged" as in the darkroom: a soft pool of light follows the
+               cursor and the print draws a little closer (js/modules/cursorType.js) -->
+          <span class="about__frame" data-reveal="image" data-portrait>
+            <span class="about__drift" data-about-drift>
+              <img src="/assets/about/eden-portrait-bw.jpg" width="595" height="1058" alt="Portrait of Eden Barzilay" loading="lazy" decoding="async" />
+            </span>
+            <span class="about__light" aria-hidden="true"></span>
+          </span>
+        </figure>
+
+        <div class="about__body">
+          <p class="about__lead" data-reveal="lines">I approach design by looking beyond the surface, searching for the idea, emotion or unexpected detail that gives a project its character.<a class="fn" href="#fact-1" aria-label="Fun fact: colorful letters">*</a> I love building concepts, exploring unexpected visual directions and bringing different elements together to create worlds people want to step into.</p>
+          <p data-reveal="lines">Music is a big part of how I think and create. It inspires my imagination, sets the mood and often takes my ideas somewhere I didn’t expect. My taste is pretty much all over the place, in the best way.<a class="fn" href="#fact-3" aria-label="Fun fact: not what you’d expect">†</a> Road trips with me come with a very unpredictable soundtrack, but I promise there’s never a dull moment.</p>
+          <p data-reveal="lines">My work moves between visual identity, art direction and digital experiences, always guided by the same curiosity:</p>
+        </div>
+
+        <blockquote class="about__quote" data-reveal="statement">How can an idea become something people don’t just <em>notice</em>, but <em>remember</em>?</blockquote>
+
+        <div class="about__coda">
+          <p data-reveal="lines">For me, design isn’t simply about making things look good. It’s about giving ideas a voice, creating a feeling and making something stay with you, long after you’ve looked away.</p>
+          <div class="about__fact">
+            <p class="t-label" data-reveal="fade">Disciplines</p>
+            <p class="about__fact-value" data-reveal="fade">Motion, Storytelling, Branding, Art Direction, AI Art</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fun facts: four small cards of aged paper, laid loosely on the desk of the listening room;
+         just a title and a line each, nothing else. css/atelier.css, js/modules/funFacts.js
+         Pointer: the set drifts a little with the cursor (parallax, each card at its own depth) and
+         the card under it lifts, straightens and tilts towards the cursor. Touch: a tap picks a card
+         up (and puts the previous one down). The text is always fully readable; nothing depends on
+         hover. The About text links to cards 1 (*) and 3 (†). -->
+    <aside class="facts" id="fun-facts" aria-labelledby="facts-title" data-tone="#f3ecdf">
+      <div class="container facts__inner">
+        <h2 class="facts__title" id="facts-title" data-reveal="fade">A few random facts about me</h2>
+        <ul class="facts__list" data-facts>
+          <li class="fact" id="fact-1" data-fact style="--turn:-2deg;--lift:0px;--depth:0.6">
+            <div class="fact__card">
+              <h3 class="fact__title">Colorful letters</h3>
+              <p class="fact__text">I have synesthesia, which means Hebrew letters have their own colors in my mind.</p>
+            </div>
+          </li>
+          <li class="fact" data-fact style="--turn:1.5deg;--lift:24px;--depth:1">
+            <div class="fact__card">
+              <h3 class="fact__title">Numbers person (kind of)</h3>
+              <p class="fact__text">I’m weirdly good at remembering numbers, dates, birthdays and phone numbers, just don’t ask me to do math.</p>
+            </div>
+          </li>
+          <li class="fact" id="fact-3" data-fact style="--turn:-1.2deg;--lift:6px;--depth:0.8">
+            <div class="fact__card">
+              <h3 class="fact__title">Not what you’d expect</h3>
+              <p class="fact__text">I’m really into metal and rock music, which tends to surprise people who meet me.</p>
+            </div>
+          </li>
+          <li class="fact" data-fact style="--turn:2.2deg;--lift:28px;--depth:1.15">
+            <div class="fact__card">
+              <h3 class="fact__title">Flexible much?</h3>
+              <p class="fact__text">I have hypermobility, so I can bend my hands into what looks like an upside-down bowl. Yes, it’s as strange as it sounds.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- the nav's Contact link lands here: the page scrolled to its end, the footer fully revealed -->
+  <div id="contact" class="contact-anchor" aria-hidden="true"></div>
+
+  <!-- the reveal footer: fixed underneath; this root is the spacer the page lifts away from (footer.js) -->
+  <div id="footer-root"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

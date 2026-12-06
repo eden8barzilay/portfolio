@@ -1,0 +1,277 @@
+/*
+  Per-project identity for the horizontal case studies.
+  Colours and faces are taken from each project's own material:
+  - VOID303: the project's own palette (#000000 / #FFFFFF / #78F702) and IBM Plex Sans
+  - VU: brand-book black / off-white, prism-spectrum accent, General Sans
+  - LUCIEN: palette slide (#060115, #36387c, #8a38f5, #fce5a5, #bd5c1f), Sora + Roboto Serif Italic
+  - The Alchemist: sand / amber / gold from the sequence frames
+  - Mother Tracker: yellow, red, black, cream; Courier labels; offset-shadow titles
+*/
+
+@font-face {
+  font-family: 'General Sans';
+  src: url('../fonts/GeneralSans-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- VOID303 ---------- */
+body[data-project='void303'] {
+  --cs-bg: #000000;
+  --cs-fg: #ffffff;
+  --cs-muted: rgba(255, 255, 255, 0.58);
+  --cs-line: rgba(255, 255, 255, 0.16);
+  --cs-accent: #78f702;
+  --cs-hud-bg: rgba(0, 0, 0, 0.8);
+  --cs-font-body: 'IBM Plex Sans', var(--font-sans);
+  --cs-font-label: 'IBM Plex Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+  --cs-title-weight: 700;
+  --cs-title-tracking: -0.035em;
+  --cs-label-tracking: 0.14em;
+}
+
+/* Wordmark artwork sits on black: let it merge with the page */
+body[data-project='void303'] .cover__mark {
+  mix-blend-mode: lighten;
+}
+
+/* ---------- VU ---------- */
+body[data-project='vu'] {
+  --cs-bg: #fbf8ef;
+  --cs-fg: #0a0a0a;
+  --cs-muted: rgba(10, 10, 10, 0.56);
+  --cs-line: rgba(10, 10, 10, 0.16);
+  --cs-accent: #0a0a0a;
+  --cs-accent-fill: linear-gradient(90deg, #e8322c, #f39a1e, #f2dc1b, #3cb44b, #2d6fd6, #7b3fbf);
+  --cs-hud-bg: rgba(251, 248, 239, 0.82);
+  --cs-font-display: 'General Sans', var(--font-sans);
+  --cs-font-body: 'General Sans', var(--font-sans);
+  --cs-font-label: 'General Sans', var(--font-sans);
+  --cs-title-weight: 400;
+  --cs-title-tracking: 0.12em;
+  --cs-label-tracking: 0.2em;
+}
+
+body[data-project='vu'] .panel__index,
+body[data-project='vu'] .panel__eyebrow,
+body[data-project='vu'] .panel__lead {
+  color: var(--cs-muted);
+}
+
+body[data-project='vu'] .panel__title--display {
+  letter-spacing: 0.06em;
+}
+
+/* ---------- LUCIEN ---------- */
+body[data-project='lucien'] {
+  --cs-bg: #060115;
+  --cs-fg: #f3effa;
+  --cs-muted: rgba(243, 239, 250, 0.6);
+  --cs-line: rgba(252, 229, 165, 0.2);
+  --cs-accent: #fce5a5;
+  --cs-accent-fill: linear-gradient(90deg, #8a38f5, #fce5a5);
+  --cs-hud-bg: rgba(6, 1, 21, 0.78);
+  --cs-font-display: 'Roboto Serif', Georgia, serif;
+  --cs-font-body: 'Sora', var(--font-sans);
+  --cs-font-label: 'Sora', var(--font-sans);
+  --cs-title-weight: 300;
+  --cs-title-style: italic;
+  --cs-title-transform: none;
+  --cs-title-tracking: 0;
+  --cs-title-color: #fce5a5;
+  --cs-label-tracking: 0.16em;
+  background-image:
+    radial-gradient(60% 70% at 85% 30%, rgba(54, 56, 124, 0.45), transparent 70%),
+    radial-gradient(40% 50% at 10% 90%, rgba(138, 56, 245, 0.16), transparent 70%);
+  background-attachment: fixed;
+}
+
+body[data-project='lucien'] .panel__body p {
+  font-weight: 300;
+}
+
+/* Archetype art and dream crystals are drawn on the project's own night colour: merge it with the page */
+body[data-project='lucien'] .pm[data-layout='tiles']:not([data-native]) .media img {
+  mix-blend-mode: lighten;
+}
+
+/* ---------- THE ALCHEMIST ---------- */
+body[data-project='the-alchemist'] {
+  --cs-bg: #0f0a05;
+  --cs-fg: #f2e7d3;
+  --cs-muted: rgba(242, 231, 211, 0.6);
+  --cs-line: rgba(214, 162, 74, 0.25);
+  --cs-accent: #d6a24a;
+  --cs-accent-fill: linear-gradient(90deg, #8a4b17, #d6a24a, #f3d48a);
+  --cs-hud-bg: rgba(15, 10, 5, 0.78);
+  --cs-font-display: var(--font-serif);
+  --cs-title-weight: 300;
+  --cs-title-transform: none;
+  --cs-title-tracking: -0.015em;
+  --cs-title-color: #f3d9a4;
+  --cs-label-tracking: 0.2em;
+  background-image: radial-gradient(70% 60% at 75% 55%, rgba(214, 162, 74, 0.12), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* One type system across the whole case study (2026-12-06): Fraunces Light for every heading,
+   caption name and title; Neue Montreal for every paragraph, label, note and control, at one weight.
+   (Before, the first paragraph of each section was set in the serif and the rest in the sans.) */
+body[data-project='the-alchemist'] {
+  --cs-font-display: 'Fraunces', var(--font-serif);
+  --cs-font-body: var(--font-sans);
+  --cs-font-label: var(--font-sans);
+}
+
+body[data-project='the-alchemist'] .panel__body p,
+body[data-project='the-alchemist'] .panel__body p + p {
+  font-family: var(--cs-font-body);
+  font-weight: 300;
+  font-size: var(--cs-fs-body); /* the shared case-study scale (case-study.css, 2026-12-06) */
+  line-height: 1.6;
+}
+
+body[data-project='the-alchemist'] :is(.panel__title, .tile__name, .next__title) {
+  font-family: var(--cs-font-display);
+  font-weight: 300;
+  font-variation-settings: 'opsz' 72;
+}
+
+body[data-project='the-alchemist'] :is(.panel__lead, .panel__note, .panel__meta dt, .panel__meta dd, .hud, .panel__hint, .pm__zoom) {
+  font-family: var(--cs-font-label);
+}
+
+/* ---------- MOTHER TRACKER ---------- */
+body[data-project='mother-tracker'] {
+  --mt-yellow: #f3c11b;
+  --mt-red: #7b0b01;
+  --mt-cream: #f0ebe0;
+  --cs-bg: #161616;
+  --cs-fg: var(--mt-cream);
+  --cs-muted: rgba(240, 235, 224, 0.62);
+  --cs-line: rgba(240, 235, 224, 0.18);
+  --cs-accent: var(--mt-yellow);
+  --cs-hud-bg: rgba(22, 22, 22, 0.82);
+  --cs-font-label: 'Courier New', Courier, monospace;
+  --cs-title-weight: 700;
+  --cs-title-color: var(--mt-yellow);
+  --cs-title-shadow: 0.06em 0.06em 0 var(--mt-red);
+  --cs-title-tracking: -0.01em;
+  --cs-label-tracking: 0.08em;
+}
+
+body[data-project='mother-tracker'] .panel__index,
+body[data-project='mother-tracker'] .panel__eyebrow {
+  display: inline-block;
+  padding: 0.25em 0.6em;
+  background: var(--mt-red);
+  color: var(--mt-cream);
+}
+
+body[data-project='mother-tracker'] .flow__step {
+  border-top-color: var(--mt-yellow);
+}
+
+body[data-project='mother-tracker'] .typefaces dt {
+  color: var(--mt-yellow);
+}
+
+/* Design System board, scaled down with more air (2026-12-06): smaller colour chips and type
+   specimens, the board narrower and centred, so nothing dominates the screen. */
+body[data-project='lucien'] .system {
+  max-width: 1120px;
+  gap: clamp(32px, 6vw, 112px);
+}
+
+body[data-project='lucien'] .system__swatches {
+  gap: clamp(8px, 0.9vw, 14px);
+}
+
+body[data-project='lucien'] .system__chip {
+  height: clamp(96px, 22vh, 230px);
+}
+
+body[data-project='lucien'] .specimen__aa {
+  font-size: clamp(2.6rem, 4vw, 4.6rem);
+}
+
+body[data-project='lucien'] .specimen__name {
+  font-size: clamp(1.05rem, 0.7vw + 0.9rem, 1.55rem);
+}
+
+body[data-project='lucien'] .system__faces {
+  gap: clamp(14px, 3vh, 30px);
+}
+
+/* Archetypes and dream stones (2026-12-06): quieter captions under the smaller figures */
+body[data-project='lucien'] .tile__name {
+  font-size: clamp(0.8rem, 0.2vw + 0.75rem, 0.95rem);
+}
+
+body[data-project='lucien'] .tile__note {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+body[data-project='lucien'] .tile {
+  gap: 0.4em;
+}
+
+
+/* (2026-12-06, round 4) LUCIEN's own smaller steps were removed: every project now uses the one
+   shared scale in css/case-study.css, so headings and text are the same size everywhere. */
+
+body[data-project='lucien'] .panel__text .panel__body p {
+  line-height: 1.7;
+  letter-spacing: 0.005em;
+}
+
+
+body[data-project='lucien'] .specimen__aa {
+  font-size: clamp(2.2rem, 3.2vw, 3.8rem);
+}
+
+body[data-project='lucien'] .specimen__name {
+  font-size: clamp(0.95rem, 0.5vw + 0.85rem, 1.3rem);
+}
+
+body[data-project='lucien'] .system__name,
+body[data-project='lucien'] .system__hex,
+body[data-project='lucien'] .specimen__role {
+  font-size: 0.625rem;
+}
+
+
+/* LUCIEN Design System, centred (2026-12-06 round 3): the board a moderate step larger */
+body[data-project='lucien'] .panel--system .system {
+  max-width: 1240px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+body[data-project='lucien'] .panel--system .system__chip {
+  height: clamp(130px, 25vh, 270px);
+}
+
+body[data-project='lucien'] .panel--system .specimen__aa {
+  font-size: clamp(2.8rem, 4.2vw, 5rem);
+}
+
+body[data-project='lucien'] .panel--system .specimen__name {
+  font-size: clamp(1.1rem, 0.7vw + 0.95rem, 1.6rem);
+}
+
+/* the 14 small archetypes on one screen: captions kept compact so the figures have the room */
+body[data-project='lucien'] .panel--archetypes .tile__note {
+  font-size: 0.625rem;
+}
+
+/* every caption the same height, so the figures and their names line up across each row */
+body[data-project='lucien'] .panel--archetypes .tile {
+  grid-template-rows: minmax(0, 1fr) 3.4em;
+}
+
+body[data-project='lucien'] .panel--archetypes .tile__cap {
+  justify-content: flex-start;
+}

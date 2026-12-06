@@ -1,0 +1,17 @@
+# Publish only what the live site loads. Everything else in this folder
+# (source art, PSDs, raw videos, backups, tools) stays local.
+/*
+!/.gitignore
+!/.nojekyll
+!/CNAME
+!/index.html
+!/css/
+!/js/
+!/fonts/
+!/work/
+!/build/
+!/assets/
+/assets/*
+!/assets/about/
+!/assets/footer/
+!/assets/sounds/
