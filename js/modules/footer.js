@@ -31,7 +31,10 @@ export function renderFooter(root) {
             <p class="footer__text" data-reveal="fade">Have a project in mind, an idea to share, or just feel like saying hello? I’d love to hear from you.</p>
             <div class="footer__contact" data-reveal="fade">
               <p class="t-label footer__contact-label">Give me a ring, or write</p>
-              <a class="footer__email" href="${mail}">${esc(siteInfo.email)}</a>
+              <div class="footer__ways">
+                <a class="footer__email footer__tel" href="tel:${esc(siteInfo.phone.tel)}" aria-label="Call ${esc(siteInfo.phone.label)}"><span dir="ltr">${esc(siteInfo.phone.label)}</span></a>
+                <a class="footer__email" href="${mail}">${esc(siteInfo.email)}</a>
+              </div>
             </div>
             <nav class="footer__social" aria-label="Social" data-reveal="fade">
               <a class="t-label footer__link" href="${siteInfo.instagram.href}" target="_blank" rel="noreferrer">${esc(siteInfo.instagram.label)}</a>

@@ -122,7 +122,7 @@
                 <path d="M60 20 C 44 6, 22 5, 5 14" />
                 <path d="M13.5 6.5 L 4.5 14.5 L 15.5 18" />
               </svg>
-              <span class="room__drag-word room__swipe-word"><span class="hint-pointer">Scroll or drag to browse</span><span class="hint-touch">Swipe to browse</span></span>
+              <span class="room__drag-word room__swipe-word"><span class="hint-pointer">Drag to browse</span><span class="hint-touch">Swipe to browse</span></span>
               <svg class="room__drag-arrow room__swipe-arrow room__swipe-arrow--next" viewBox="0 0 64 26" focusable="false">
                 <path d="M4 20 C 20 6, 42 5, 59 14" />
                 <path d="M50.5 6.5 L 59.5 14.5 L 48.5 18" />
@@ -154,12 +154,10 @@
          the chapters pass the middle of the screen (js/modules/pageTone.js), so there are no hard seams.
          Large statements use data-reveal="statement": their lines rise and sharpen with the scroll. -->
 
-    <!-- Prologue: the statement, still in the dark of the room; the one sentence of what I do
-         answers it below, set off to the right -->
+    <!-- Prologue: the statement alone, centred, still in the dark of the room -->
     <section class="statement" id="statement" aria-label="Introduction" data-dark-band data-tone="#22060b">
       <div class="container statement__inner" data-recede>
         <p class="statement__text" data-reveal="statement">Here to <em>catch</em> your eye and <em>keep</em> your attention.</p>
-        <p class="statement__desc" data-reveal="lines">Driven by storytelling and creative exploration, I work across art direction, visual identity and digital experiences.</p>
       </div>
     </section>
 
@@ -198,9 +196,9 @@
         </figure>
 
         <div class="about__body">
-          <p class="about__lead" data-reveal="lines">I approach design by looking beyond the surface, searching for the idea, emotion or unexpected detail that gives a project its character.<a class="fn" href="#fact-1" aria-label="Fun fact: colorful letters">*</a> I love building concepts, exploring unexpected visual directions and bringing different elements together to create worlds people want to step into.</p>
-          <p data-reveal="lines">Music is a big part of how I think and create. It inspires my imagination, sets the mood and often takes my ideas somewhere I didn’t expect. My taste is pretty much all over the place, in the best way.<a class="fn" href="#fact-3" aria-label="Fun fact: not what you’d expect">†</a> Road trips with me come with a very unpredictable soundtrack, but I promise there’s never a dull moment.</p>
-          <p data-reveal="lines">My work moves between visual identity, art direction and digital experiences, always guided by the same curiosity:</p>
+          <p class="about__lead" data-reveal="lines">I approach design by looking beyond the surface, searching for the idea, emotion or unexpected detail that gives a project its character. I love building concepts, exploring unexpected visual directions and bringing different elements together to create worlds people want to step into.</p>
+          <p data-reveal="lines">Music is a big part of how I think and create. It inspires my imagination, sets the mood and often takes my ideas somewhere I didn’t expect. My taste is pretty much all over the place, in the best way. Road trips with me come with a very unpredictable soundtrack, but I promise there’s never a dull moment.</p>
+          <p data-reveal="lines">My work moves between visual identity, art direction and digital experiences, always guided by the same curiosity</p>
         </div>
 
         <blockquote class="about__quote" data-reveal="statement">How can an idea become something people don’t just <em>notice</em>, but <em>remember</em>?</blockquote>
@@ -217,10 +215,9 @@
 
     <!-- Fun facts: four small cards of aged paper, laid loosely on the desk of the listening room;
          just a title and a line each, nothing else. css/atelier.css, js/modules/funFacts.js
-         Pointer: the set drifts a little with the cursor (parallax, each card at its own depth) and
-         the card under it lifts, straightens and tilts towards the cursor. Touch: a tap picks a card
-         up (and puts the previous one down). The text is always fully readable; nothing depends on
-         hover. The About text links to cards 1 (*) and 3 (†). -->
+         The cards are completely still until hovered. Pointer: only the card under the cursor
+         lifts, straightens and its light follows the cursor. Touch: a tap picks a card up (and puts
+         the previous one down). The text is always fully readable; nothing depends on hover. -->
     <aside class="facts" id="fun-facts" aria-labelledby="facts-title" data-tone="#f3ecdf">
       <div class="container facts__inner">
         <h2 class="facts__title" id="facts-title" data-reveal="fade">A few random facts about me</h2>

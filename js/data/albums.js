@@ -95,4 +95,12 @@ export const albums = {
     album: 'Mutter',
     albumUrl: album(1318764),
   },
+  'daft-punk-discovery': {
+    trackId: 3135555,
+    albumId: 302127,
+    track: 'Digital Love',
+    artist: 'Daft Punk',
+    album: 'Discovery',
+    albumUrl: album(302127),
+  },
 };

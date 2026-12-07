@@ -264,7 +264,7 @@ export const projects = [
   },
 
   /* ------------------------------------------------------------------ */
-  // VU — branding. Brief → concept → name → identity → applications.
+  // VU — branding. Brief → concept → name → identity → app → posters → merch → social.
   {
     number: '02',
     slug: 'vu',
@@ -289,7 +289,7 @@ export const projects = [
             media: m('vu/mockup-packaging', 'VU packaging: a slim black box with the pause symbol and a prism of colour'),
             text: [
               'Create a candy brand.',
-              'I read “candy” more widely than the sweet itself: as everything that sweetens our day. The small moments, experiences and little pleasures that make everyday life feel a little sweeter. The task stayed the same: a distinctive candy brand and its visual identity.',
+              'I read “candy” more widely than the sweet itself, as everything that sweetens our day. The small moments, experiences and little pleasures that make everyday life feel a little sweeter. The task stayed the same — a distinctive candy brand and its visual identity.',
             ],
           },
           {
@@ -408,50 +408,44 @@ export const projects = [
               m('vu/poster-final-01', 'VU poster: a woman reading on a bench, soap bubbles rising: One pause can change the view.'),
               m('vu/poster-final-03', 'VU poster: pause symbol over a blurred crowd, a man blowing bubbles: A better pause. A better view.'),
               m('vu/poster-final-04', 'VU poster: pause symbol over a crowded staircase, a woman blowing bubbles: Same world. Different view.'),
+              // the poster in place, on the street (moved here from the old Applications, 2026-12-07)
+              m('vu/mockup-billboard', 'VU poster on a street billboard'),
             ],
           },
         ],
       },
       {
-        id: 'applications',
-        title: 'Applications',
+        // Merch (was "Applications", curated 2026-12-07): the merchandise itself, each product once.
+        // Dropped as repeats: book-13 (the same three tee photos), mockup-objects + mockup-packaging
+        // (both inside book-14) and mockup-phone (inside book-15, and the app has its own section).
+        id: 'merch',
+        title: 'Merch',
         panels: [
           {
             layout: 'row',
-            mobileCols: 2,
-            note: 'Out of home and apparel',
+            mobileCols: 1,
+            note: 'Apparel',
             media: [
-              m('vu/mockup-billboard', 'VU poster on a street billboard'),
+              m('vu/mockup-tshirt', 'VU tee, front and back, worn in the studio'),
               m('vu/mockup-street', 'VU tee worn in a motion blurred crowd'),
               m('vu/mockup-subway', 'VU tee back print in a subway corridor'),
             ],
           },
           {
-            layout: 'row',
-            mobileCols: 2,
-            note: 'Product, packaging and app',
-            media: [
-              m('vu/mockup-objects', 'VU bubble wands'),
-              m('vu/mockup-packaging', 'VU packaging box'),
-              m('vu/mockup-phone', 'VU app on a phone'),
-            ],
+            layout: 'single',
+            note: 'The bubble wand and its box',
+            media: [m('vu/book-14', 'VU bubble wand blown by a man in a VU beret, the wand and its clear case, and the slim black box with its dimensions')],
           },
+        ],
+      },
+      {
+        // the social media page, kept as its own final slide
+        id: 'social',
+        title: 'Social',
+        panels: [
           {
-            layout: 'row',
-            mobileCols: 1,
-            note: 'From the brand book',
-            media: [
-              m('vu/book-13', 'Brand book: apparel'),
-              m('vu/book-14', 'Brand book: objects and packaging'),
-            ],
-          },
-          {
-            layout: 'row',
-            mobileCols: 1,
-            media: [
-              m('vu/mockup-tshirt', 'VU tee, front and back'),
-              m('vu/book-15', 'Brand book: app on a phone and the VU social profile'),
-            ],
+            layout: 'single',
+            media: [m('vu/book-15', 'The VU app on a phone beside the vu.pause Instagram profile')],
           },
         ],
       },

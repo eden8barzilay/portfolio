@@ -267,9 +267,9 @@ html.case-html,
   max-width: 58ch;
 }
 
+/* every paragraph at full strength (2026-12-07: no washed-out second paragraphs) */
 .cover__block .panel__body p + p {
   color: var(--cs-fg);
-  opacity: 0.82;
 }
 
 .cover__foot {
@@ -413,11 +413,17 @@ html.case-html,
   line-height: 1.55;
   color: var(--cs-fg);
   max-width: 46ch;
+  text-wrap: pretty; /* no orphan word on the last line */
 }
 
 .panel__body p + p {
   margin-top: 1em;
-  color: var(--cs-muted);
+  color: var(--cs-fg); /* 2026-12-07: body copy is never grey */
+}
+
+/* readability (2026-12-07): short supporting lines break evenly, never leaving one word alone */
+:is(.panel__note, .panel__hint, .tile__note, .flow__note, .extra__label, .typefaces dd, .panel__lead, .panel__eyebrow) {
+  text-wrap: balance;
 }
 
 .panel__meta {

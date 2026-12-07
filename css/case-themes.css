@@ -20,7 +20,7 @@
 body[data-project='void303'] {
   --cs-bg: #000000;
   --cs-fg: #ffffff;
-  --cs-muted: rgba(255, 255, 255, 0.58);
+  --cs-muted: rgba(255, 255, 255, 0.88); /* 2026-12-07: supporting text clearly readable */
   --cs-line: rgba(255, 255, 255, 0.16);
   --cs-accent: #78f702;
   --cs-hud-bg: rgba(0, 0, 0, 0.8);
@@ -40,7 +40,7 @@ body[data-project='void303'] .cover__mark {
 body[data-project='vu'] {
   --cs-bg: #fbf8ef;
   --cs-fg: #0a0a0a;
-  --cs-muted: rgba(10, 10, 10, 0.56);
+  --cs-muted: #0a0a0a; /* 2026-12-07: no grey type; the brand's black, hierarchy comes from size and spacing */
   --cs-line: rgba(10, 10, 10, 0.16);
   --cs-accent: #0a0a0a;
   --cs-accent-fill: linear-gradient(90deg, #e8322c, #f39a1e, #f2dc1b, #3cb44b, #2d6fd6, #7b3fbf);
@@ -67,7 +67,7 @@ body[data-project='vu'] .panel__title--display {
 body[data-project='lucien'] {
   --cs-bg: #060115;
   --cs-fg: #f3effa;
-  --cs-muted: rgba(243, 239, 250, 0.6);
+  --cs-muted: rgba(243, 239, 250, 0.88); /* 2026-12-07: supporting text clearly readable */
   --cs-line: rgba(252, 229, 165, 0.2);
   --cs-accent: #fce5a5;
   --cs-accent-fill: linear-gradient(90deg, #8a38f5, #fce5a5);
@@ -100,7 +100,7 @@ body[data-project='lucien'] .pm[data-layout='tiles']:not([data-native]) .media i
 body[data-project='the-alchemist'] {
   --cs-bg: #0f0a05;
   --cs-fg: #f2e7d3;
-  --cs-muted: rgba(242, 231, 211, 0.6);
+  --cs-muted: rgba(242, 231, 211, 0.88); /* 2026-12-07: supporting text clearly readable */
   --cs-line: rgba(214, 162, 74, 0.25);
   --cs-accent: #d6a24a;
   --cs-accent-fill: linear-gradient(90deg, #8a4b17, #d6a24a, #f3d48a);
@@ -149,7 +149,7 @@ body[data-project='mother-tracker'] {
   --mt-cream: #f0ebe0;
   --cs-bg: #161616;
   --cs-fg: var(--mt-cream);
-  --cs-muted: rgba(240, 235, 224, 0.62);
+  --cs-muted: rgba(240, 235, 224, 0.88); /* 2026-12-07: supporting text clearly readable */
   --cs-line: rgba(240, 235, 224, 0.18);
   --cs-accent: var(--mt-yellow);
   --cs-hud-bg: rgba(22, 22, 22, 0.82);

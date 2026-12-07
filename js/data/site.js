@@ -2,6 +2,7 @@ export const siteInfo = {
   name: 'Eden Barzilay',
   role: 'Visual Designer & Storyteller',
   email: 'eden8barzilay@gmail.com',
+  phone: { label: '+972 52 721 0931', tel: '+972527210931' },
   instagram: { label: 'Instagram', href: 'https://instagram.com/' },
   linkedin: { label: 'LinkedIn', href: 'https://linkedin.com/' },
 };

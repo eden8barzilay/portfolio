@@ -369,7 +369,6 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
     rowScale = coverPx / (SLEEVE * pxPerUnitRow);
     const rowScreenY = mobile ? H * 0.715 : H * 0.745;
     collection.position.set(0, (H / 2 - rowScreenY) / pxPerUnitRow, -rowDist);
-    rowBand = { top: rowScreenY - coverPx * 0.62, bottom: rowScreenY + coverPx * 0.62 };
     collection.scale.setScalar(rowScale);
     requestRender();
   }
@@ -576,13 +575,6 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
   });
   window.addEventListener('pointercancel', () => (drag = null));
   let wheelTimer = 0;
-  // the band of the screen the covers occupy (set in setFraming)
-  let rowBand = { top: 0, bottom: 0 };
-  const overCollection = (e) => {
-    const r = canvas.getBoundingClientRect();
-    const y = e.clientY - r.top;
-    return y > rowBand.top && y < rowBand.bottom;
-  };
   canvas.addEventListener(
     'wheel',
     (e) => {
@@ -590,17 +582,12 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
       const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
       const dx = e.deltaX * unit;
       const dy = e.deltaY * unit;
-      let step;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        // sideways wheel / trackpad gestures browse anywhere over the room
-        step = dx / 140;
-      } else {
-        // The ordinary scroll wheel turns the records while the pointer is over them, endlessly
-        // in both directions (the collection loops). Anywhere else the page scrolls as usual, and
-        // a scroll still gliding in from above (the page moved in the last moment) is not caught.
-        if (reveal < 0.98 || !overCollection(e) || performance.now() - scrolledAt < 220) return;
-        step = dy / 110;
-      }
+      // Only sideways gestures browse the records: a two-finger swipe left/right on a trackpad,
+      // anywhere over the room. The ordinary (vertical) mouse wheel and vertical trackpad scrolls
+      // always scroll the page and never switch records (2026-12-07), so scrolling the page and
+      // browsing are never confused. Dragging the records (pointer events above) also browses.
+      if (Math.abs(dx) <= Math.abs(dy)) return;
+      const step = dx / 140;
       e.preventDefault();
       markHandled();
       // a mouse wheel notch is one record; the soft deltas of a trackpad glide through them

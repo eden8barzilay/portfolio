@@ -356,7 +356,7 @@
   transition: opacity 0.7s var(--ease-out);
 }
 
-/* The two lines are one composition (2026-12-06, round 2): "Scroll or drag to browse" is centred
+/* The two lines are one composition (2026-12-06, round 2): "Drag to browse" is centred
    under "Pick a record, any record." (the arrows are mirror images at equal gaps, so the words'
    centre is the heading's centre). listeningRoom.js centres the pair over the left fan of covers,
    clear of the turntable. */

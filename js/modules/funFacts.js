@@ -3,15 +3,13 @@ import { prefersReducedMotion } from './utils.js';
 /*
   FUN FACTS: the five collectible cards (markup: index.html, styles: css/atelier.css).
 
-  Pointer (hover-capable, motion allowed):
-    - parallax: while the cursor is over the section, the set drifts a few pixels with it, each card
-      by its own depth (--px / --py on the list, --depth inline on each card);
-    - the card under the cursor lifts, straightens and comes up to full size (.is-up), and its light
-      and shadow follow the cursor (--tx / --ty, -1..1). Flat 2D transforms only, so the text
-      stays sharp (2026-12-06: the earlier 3D tilt blurred it).
+  Idle: every card is completely still (2026-12-07: no float, no parallax drift).
+  Pointer (hover-capable, motion allowed): only the card under the cursor moves: it lifts,
+    straightens and comes up to full size (.is-up), and its light and shadow follow the cursor
+    (--tx / --ty, -1..1). Flat 2D only, so the text stays sharp. The other cards never move.
   Touch: a tap picks a card up (.is-picked) and puts the previous one down; a tap outside, or on the
   same card again, puts it down. Nothing depends on hover: the text is always readable.
-  Reduced motion: no parallax and no tilt; the cards stay as they are laid out.
+  Reduced motion: no lift; the cards stay as they are laid out.
 */
 
 export function initFunFacts(root) {
@@ -38,17 +36,12 @@ export function initFunFacts(root) {
     resizeFrame = requestAnimationFrame(measure);
   });
 
-  // ---- pointer: parallax over the section, lift and tilt on the card under the cursor ----
+  // ---- pointer: only the card under the cursor reacts (its light follows the cursor) ----
   let frame = 0;
   let last = null;
   const paint = () => {
     frame = 0;
     if (!last) return;
-    const r = section.getBoundingClientRect();
-    const px = ((last.clientX - r.left) / r.width - 0.5) * 2;
-    const py = ((last.clientY - r.top) / r.height - 0.5) * 2;
-    list.style.setProperty('--px', px.toFixed(3));
-    list.style.setProperty('--py', py.toFixed(3));
     cards.forEach((card) => {
       if (!card.classList.contains('is-up')) return;
       const c = card.getBoundingClientRect();
@@ -68,8 +61,6 @@ export function initFunFacts(root) {
   });
   section.addEventListener('pointerleave', () => {
     last = null;
-    list.style.setProperty('--px', '0');
-    list.style.setProperty('--py', '0');
   });
 
   cards.forEach((card) => {

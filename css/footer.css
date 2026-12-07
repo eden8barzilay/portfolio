@@ -87,6 +87,24 @@
   background-size: 100% 1px;
 }
 
+/* the phone number above the email, the same size and style: two ways in, stacked */
+.footer__ways {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 0.6rem;
+  row-gap: 0.15rem;
+}
+
+.footer__ways .footer__email {
+  margin-top: 0;
+}
+
+.footer__tel {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .footer__social {
   display: flex;
   gap: var(--space-md);

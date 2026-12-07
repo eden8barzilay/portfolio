@@ -431,21 +431,13 @@ body[data-page='home'] .statement__inner {
   row-gap: clamp(2.75rem, 5.5vw, 4.5rem);
 }
 
+/* the statement stands alone, centred in its section (2026-12-07) */
 body[data-page='home'] .statement__text {
-  grid-column: 2 / span 10;
+  grid-column: 1 / -1;
+  justify-self: center;
   max-width: 12.5em;
+  text-align: center;
   text-wrap: balance;
-}
-
-/* the one sentence of what I do: an answer to the headline, set off to the right under its
-   second half, so the two read as a single, stepped composition */
-body[data-page='home'] .statement__desc {
-  grid-column: 7 / span 5;
-  max-width: 26em;
-  font-size: var(--fs-intro);
-  font-weight: 400;
-  line-height: 1.55;
-  color: rgba(243, 236, 223, 0.84);
 }
 
 /* ============================================================================
@@ -740,21 +732,6 @@ body[data-page='home'] .about__lead {
   color: var(--ink);
 }
 
-/* footnote markers, linking to the fun facts */
-body[data-page='home'] .fn {
-  display: inline-block;
-  margin-left: 0.15em;
-  font-size: 0.66em;
-  line-height: 0;
-  vertical-align: 0.6em;
-  color: var(--wine);
-  transition: color 0.3s var(--ease-out);
-}
-
-body[data-page='home'] .fn:hover {
-  color: var(--wine-bright);
-}
-
 body[data-page='home'] .about__quote {
   grid-column: 6 / -1;
   grid-row: 3;
@@ -795,10 +772,9 @@ body[data-page='home'] .about__fact-value {
    Small cards of aged paper, laid loosely on the desk of the listening room: each slightly turned
    (--turn) and set at its own height (--lift), with a coloured band across the top and a small
    drawn motif. js/modules/funFacts.js adds the motion:
-     pointer   the set drifts a few pixels with the cursor, each card at its own depth (--depth),
-               and the card under the cursor lifts, straightens and tilts towards it (--rx/--ry);
+     pointer   only the card under the cursor lifts, straightens and its light follows the cursor;
      touch     a tap picks a card up (.is-picked) and puts the previous one down;
-     idle      a very slow float, out of step from card to card.
+     idle      nothing: every card stays perfectly still until it is hovered (2026-12-07).
    The text never moves while it is being read: lifting a card only makes it larger and straighter. */
 body[data-page='home'] .facts {
   padding-block: 0 var(--chapter);
@@ -877,9 +853,7 @@ body[data-page='home'] .fact {
   --ty: 0;
   --up: 0;
   position: relative;
-  left: calc(var(--px) * var(--depth) * 10px);
-  top: calc(var(--lift) + var(--py) * var(--depth) * 8px);
-  transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1), top 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  top: var(--lift); /* the loose, dealt layout; fixed, no parallax */
   scroll-margin-top: 30vh;
 }
 
@@ -960,25 +934,6 @@ body[data-page='home'] .fact__text {
   color: rgba(31, 19, 17, 0.8);
 }
 
-/* idle: a very slow float, each card out of step (pointer devices only, motion allowed); it moves
-   the card's top (--fy), never a transform */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  body[data-page='home'] .fact__card {
-    animation: fact-float 7s ease-in-out infinite;
-  }
-  body[data-page='home'] .fact:nth-child(2) .fact__card { animation-delay: -1.6s; animation-duration: 8s; }
-  body[data-page='home'] .fact:nth-child(3) .fact__card { animation-delay: -3.1s; animation-duration: 7.5s; }
-  body[data-page='home'] .fact:nth-child(4) .fact__card { animation-delay: -4.4s; animation-duration: 8.5s; }
-  body[data-page='home'] .fact:is(.is-up, :hover) .fact__card {
-    animation-play-state: paused;
-  }
-}
-
-@keyframes fact-float {
-  0%, 100% { --fy: 0px; }
-  50% { --fy: -5px; }
-}
-
 /* narrower: two to a row */
 @media (max-width: 1179px) {
   body[data-page='home'] .facts__list {
@@ -1022,9 +977,6 @@ body[data-page='home'] .fact__text {
 
 /* ---------- About, narrower screens ---------- */
 @media (max-width: 1079px) {
-  body[data-page='home'] .statement__desc {
-    grid-column: 6 / -1;
-  }
   body[data-page='home'] .about__intro {
     grid-column: 1 / -1;
   }
@@ -1049,9 +1001,6 @@ body[data-page='home'] .fact__text {
 @media (max-width: 700px) {
   body[data-page='home'] .statement__inner > * {
     grid-column: 1 / -1;
-  }
-  body[data-page='home'] .statement__desc {
-    padding-left: 18%;
   }
   body[data-page='home'] :is(.tracks__title, .tracks__ask) {
     grid-column: 1 / -1;

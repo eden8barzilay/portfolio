@@ -25,6 +25,8 @@ export const records = [
   { slug: 'lenny-kravitz-5', artist: 'Lenny Kravitz', title: '5' },
   { slug: 'rammstein-mutter', artist: 'Rammstein', title: 'Mutter' },
   { slug: 'system-of-a-down-toxicity', artist: 'System Of A Down', title: 'Toxicity' },
+  // added 2026-12-07 (assets: tools/build-room-record.ps1)
+  { slug: 'daft-punk-discovery', artist: 'Daft Punk', title: 'Discovery' },
 ].map((r) => ({ ...r, disc: `${D}${r.slug}.jpg`, cover: `${C}${r.slug}.jpg`, deezer: albums[r.slug] || null }));
 
 /*
