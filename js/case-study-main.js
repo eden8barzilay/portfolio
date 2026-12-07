@@ -6,6 +6,7 @@ import { initVideos } from './modules/utils.js';
 import { initZoomSequences } from './modules/zoomSequence.js';
 import { initCaseEntrance } from './modules/caseEntrance.js';
 import { initMaterials } from './modules/materials.js';
+import { renderCaseLogo } from './modules/caseLogo.js';
 
 const slug = document.body.dataset.project;
 const project = getProjectBySlug(slug);
@@ -20,6 +21,8 @@ if (project.description) {
 }
 
 renderNav(document.getElementById('nav-root'), { active: 'work' });
+// THE logo, in the project's colour (the nav's one-line name is hidden here)
+renderCaseLogo(document.getElementById('nav-root'));
 
 const track = document.getElementById('case-track');
 const hud = document.getElementById('case-hud');

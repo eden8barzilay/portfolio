@@ -101,9 +101,9 @@ function stripMarkup(p, i) {
 
 export function renderWorkArchive(root) {
   root.innerHTML = `
-    <header class="work__head" data-dark-band data-tone="#5a1822" data-tone-at="0.78">
+    <header class="work__head" data-dark-band data-tone="#5a1822" data-tone-at="0.78" data-title-fly>
       <div class="container work__head-inner" data-recede>
-        <h2 class="work__title" data-reveal="statement">Selected <em>work</em></h2>
+        <h2 class="work__title" data-reveal="statement" data-reveal-self>Selected <em>work</em></h2>
       </div>
     </header>
     <div class="container work__body" data-tone="#f8f4ed" data-tone-at="0.6">

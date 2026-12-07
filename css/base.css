@@ -222,3 +222,10 @@ button:focus-visible,
   outline: 1.5px solid var(--color-burgundy);
   outline-offset: 4px;
 }
+
+/* The Adobe Acrobat browser extension adds a floating button (its AI assistant) to every page it
+   opens. It is not part of the site: hidden here, so the pages show only their own design
+   (2026-12-07). It is fixed in a corner, so hiding it leaves no space behind. */
+#aiFabShadowRoot {
+  display: none !important;
+}

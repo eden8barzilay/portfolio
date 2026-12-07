@@ -10,7 +10,7 @@
     .interlude   the dark moment between the work and the person
     .about       03 About: the liner notes
     .footnotes   the fun facts, a footnote to About
-  (Side A lives in css/tracklist.css, Selected work in css/work-archive.css, the footer in
+  (Side A lives in css/tv.css, Selected work in css/work-archive.css, the footer in
   css/footer.css.)
 */
 
@@ -87,13 +87,4 @@ body[data-page='home'] .sticky-name {
   object-fit: cover;
 }
 
-.about__fact {
-  position: relative;
-}
-
-.about__fact > .rule {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-}
+/* (.about__fact removed 2026-12-07 with the Disciplines line) */

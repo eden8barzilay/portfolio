@@ -54,7 +54,7 @@ const ease = {
 /** photo pixel → deck coordinates (x right, z towards the front of the turntable) */
 const toDeck = ([px, py]) => new THREE.Vector3((px - deckPhoto.cx) / 100, 0, (py - deckPhoto.cy) / (100 * SQ));
 
-export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState, onReady, onArmGrab, onHandle }) {
+export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState, onReady, onArmGrab, onHandle, onPick }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -232,7 +232,7 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
     const disc = makeDisc(rec);
     item.add(disc);
     collection.add(item);
-    return { rec, item, sleeve, disc, slide: 0, lift: 0, hover: 0 };
+    return { rec, item, sleeve, disc, slide: 0, lift: 0, hover: 0, pv: 0 };
   });
 
   function makeDisc(rec) {
@@ -438,7 +438,13 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
   let handled = false;
   // the first touch of the collection is reported (listeningRoom.js shows the record's name and Play,
   // and retires the Browse cue): until then nothing in the room looks chosen
+  // the records are being turned by the page's scroll (browseBy): they pass the front quietly
+  let byScroll = false;
+  let scrollSnap = 0;
+  let scrollBase = 0; // browseTo: the row's place when the scroll began turning it
+  let scrollOff = 0; // browseTo: the records the scroll has turned so far
   const markHandled = () => {
+    byScroll = false;
     if (handled) return;
     handled = true;
     onHandle?.();
@@ -455,13 +461,16 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
       const tuck = clamp((ad - TUCK_FROM) / (HIDE_AT - TUCK_FROM));
       const farX = Math.sign(far) * Math.min(Math.abs(far), TUCK_FROM - 1);
       const x = (s * G1 + farX * G2) * SLEEVE * (mobile ? 0.96 : 1);
-      const z = -Math.abs(s) * 2.2 - Math.abs(far) * 0.5 - tuck * 0.35 + it.lift * 2.2;
-      const y = it.lift * 0.6 - (1 - rise) * 9;
+      // the preview (first click): the album grows where it stands and comes forward over its
+      // neighbours, a little raised; it keeps its place and its turn in the row
+      const pv = ease.inOut(it.pv);
+      const z = -Math.abs(s) * 2.2 - Math.abs(far) * 0.5 - tuck * 0.35 + it.lift * 2.2 + pv * 1.1;
+      const y = it.lift * 0.6 - (1 - rise) * 9 + pv * 0.18;
       const ry = -s * 1.02 - farX * 0.04;
       it.item.visible = ad < Math.min(mobile ? 2.6 : 5.2, HIDE_AT);
       it.item.position.set(x, y, z);
       it.item.rotation.set(-0.06, ry, 0);
-      it.item.scale.setScalar((1 + it.lift * 0.12) * (1 - tuck * 0.06));
+      it.item.scale.setScalar((1 + it.lift * 0.12) * (1 - tuck * 0.06) * (1 + pv * 0.16));
       it.slide = lerp(it.slide, peekFor(i, s), 1 - Math.pow(0.001, dt));
       if (it.disc.parent === it.item) it.disc.position.set(it.slide * SLEEVE, 0, -SLEEVE_T * 0.05);
     });
@@ -497,8 +506,13 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
     },
     { passive: true }
   );
+  // A mouse (or pen) press never moves the page, so a click is a click whatever the page is doing
+  // (2026-12-07: the scroll's glide could still be settling when the visitor clicked a cover, and the
+  // first click was dropped). The scroll checks are for touch only, where a press can be a fling.
   const isDeliberateTap = (d, e) =>
-    !d.scrolled &&
+    d.type !== 'touch'
+      ? !d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10 && reveal >= 0.98
+      : !d.scrolled &&
     !d.moved &&
     d.still &&
     Math.abs(window.scrollY - d.sy) < 1 &&
@@ -516,9 +530,13 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
       t: now,
       lt: now,
       id: e.pointerId,
+      type: e.pointerType,
       sy: window.scrollY,
       scrolled: false,
       still: now - scrolledAt > 300, // a touch that lands while the page is still moving stops a fling
+      // the record under the press, taken now: the row may still be gliding (a browse, the scroll
+      // settling), and the album pressed is the one chosen, wherever it has moved by the release
+      at: hit(e),
     };
   });
   window.addEventListener('pointermove', (e) => {
@@ -526,6 +544,7 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
       const dx = e.clientX - drag.x;
       if (!drag.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) {
         drag.moved = true;
+        setPreview(-1);
         try {
           canvas.setPointerCapture(e.pointerId);
         } catch (err) {
@@ -565,14 +584,24 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
       return;
     }
     if (!isDeliberateTap(d, e)) return;
-    const i = hit(e);
+    const i = d.at >= 0 ? d.at : hit(e);
     if (i < 0) return;
     markHandled();
-    // a click selects: the record comes to the front and its disc is laid on the platter. The music
-    // starts only from the Play button or by putting the needle on the record by hand.
+    // One click (2026-12-07, third pass): a click on any album, the sleeve or its disc, chooses it
+    // at once: it comes to the front, the disc slides out of its sleeve and is laid on the platter,
+    // in one continuous move (place). No preview step, no second click. place() never drops a
+    // click: if the turntable is still busy it waits and then runs. The record already on the
+    // platter only comes to the front. The music starts only from Play or the needle put on by hand.
+    setPreview(-1);
     goTo(i);
-    place(i);
+    if (i !== placed.index) place(i);
   });
+  let previewed = -1; // (the preview growth is no longer used by clicks: one click places)
+  function setPreview(i) {
+    if (i === previewed) return;
+    previewed = i;
+    requestRender();
+  }
   window.addEventListener('pointercancel', () => (drag = null));
   let wheelTimer = 0;
   canvas.addEventListener(
@@ -667,13 +696,22 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
                 front is placed first).
   */
   let fresh = false; // a record has just been laid on the platter and not yet played
+  // A click while the turntable is still busy (a record on its way, the arm moving) is never dropped
+  // (2026-12-07): it waits for that to finish and then runs; a later click replaces an earlier one.
+  let placeReq = 0;
   async function place(i) {
-    if (busy || armDrag || i === placed.index) return false;
+    // inside the click: the audio is unlocked, so that Play can start it at once later
+    sound.unlock();
+    onPick?.(i); // a record is chosen: reported at once, before any wait for the turntable
+    const req = ++placeReq;
+    while (busy || armDrag) {
+      await wait(50);
+      if (req !== placeReq) return false;
+    }
+    if (i === placed.index) return false;
     busy = true;
     onState?.({ phase: 'placing', index: i });
-    // inside the click: the audio is unlocked and the preview loads now, so that Play can start it
-    // at once later. Nothing is heard until then.
-    sound.unlock();
+    // the preview loads now; nothing is heard until Play or the needle
     sound.load(records[i]);
     const hadRecord = placed.index >= 0;
     await returnCurrent();
@@ -1040,15 +1078,21 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
     const nf = nearest();
     if (nf !== focus) {
       // a record passes the front: a soft whoosh (only once the visitor is browsing)
-      if (focus >= 0 && handled) {
+      if (focus >= 0 && handled && !byScroll) {
         const n = items.length;
         const step = ((nf - focus + n + n / 2) % n) - n / 2;
         whoosh.play(step >= 0 ? 1 : -1);
       }
       focus = nf;
       onFocus?.(focus, records[focus]);
+      previewed = -1; // browsing on (buttons, a swipe, a drag) puts the preview down
     }
     items.forEach((it, i) => (it.hover = lerp(it.hover, i === hovered ? 1 : 0, 1 - Math.pow(0.002, dt))));
+    // the preview grows and shrinks at a steady pace (about 0.35 s), eased in layoutCollection
+    items.forEach((it, i) => {
+      const to = i === previewed ? 1 : 0;
+      it.pv = it.pv < to ? Math.min(to, it.pv + dt / 0.35) : Math.max(to, it.pv - dt / 0.3);
+    });
     layoutCollection(dt);
     const target = spinning ? OMEGA : 0;
     omega += (target - omega) * (1 - Math.pow(spinning ? 0.12 : 0.35, dt));
@@ -1072,7 +1116,7 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
       applyArm();
     }
     renderer.render(scene, camera);
-    const settling = items.some((it, i) => Math.abs(it.slide - peekFor(i, clamp(wrapD(i), -1, 1))) > 0.002 || Math.abs(it.hover - (i === hovered ? 1 : 0)) > 0.01);
+    const settling = items.some((it, i) => Math.abs(it.slide - peekFor(i, clamp(wrapD(i), -1, 1))) > 0.002 || Math.abs(it.hover - (i === hovered ? 1 : 0)) > 0.01 || it.pv !== (i === previewed ? 1 : 0));
     const moving = tweens.size || drag || armDrag || baseMoving || Math.abs(posTarget - pos) > 0.0005 || omega > 0.001 || spinning || Math.abs(reveal - revealShown) > 0.001 || settling;
     revealShown = reveal;
     if (active && moving) raf = requestAnimationFrame(frame);
@@ -1111,6 +1155,41 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
       posTarget = Math.round(pos) - 1;
       requestRender();
     },
+    /** the page's scroll turns the collection (listeningRoom.js, 2026-12-07): d records, a fraction
+        at a time, gliding; when the scroll rests, the nearest record settles at the front */
+    browseBy(d) {
+      if (!d || drag) return;
+      byScroll = true;
+      posTarget += d;
+      clearTimeout(scrollSnap);
+      scrollSnap = setTimeout(() => {
+        posTarget = Math.round(posTarget);
+        requestRender();
+      }, 180);
+      requestRender();
+    },
+    /** the page's scroll presents the collection (listeningRoom.js, 2026-12-07, third pass): `off`
+        is how many records the scroll has turned since the browsing stretch began, an absolute
+        amount, so scrolling back returns to exactly the same records. A drag, a click or the
+        arrows in between are kept: the next scroll carries on from wherever they left the row.
+        When the scroll rests between two records, the nearest settles at the front. */
+    browseTo(off) {
+      if (drag) {
+        scrollOff = off;
+        byScroll = false; // re-based on the next call, from where the drag leaves the row
+        return;
+      }
+      if (!byScroll) scrollBase = posTarget - scrollOff;
+      byScroll = true;
+      scrollOff = off;
+      posTarget = scrollBase + off;
+      clearTimeout(scrollSnap);
+      scrollSnap = setTimeout(() => {
+        posTarget = Math.round(posTarget);
+        requestRender();
+      }, 180);
+      requestRender();
+    },
     /** the Play button: an explicit click, never called by scrolling. It plays the record on the
         platter; with the platter empty, the record at the front is placed and played. */
     playFocused() {
@@ -1123,6 +1202,11 @@ export function createRoom3D({ canvas, sound, reduced = false, onFocus, onState,
       return toScreen(new THREE.Vector3(sv.x, armLiftG.position.y, sv.z));
     },
     togglePause,
+    /** the needle is fully home: parked on its rest beside the record, lowered onto the rest, not
+        held (taking hold of it lifts it at once, so the page's "Drag" cue goes the moment it's taken) */
+    get armResting() {
+      return !armDrag && Math.abs(armState.yaw - yawRest) < 0.01 && Math.abs(armState.lift - ARM_CRADLE) < 0.03;
+    },
     /** true once the arm has left the pose it has in the photograph */
     get armMoved() {
       return Math.abs(armState.yaw) > 1e-4 || armState.lift > 1e-4;

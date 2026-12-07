@@ -144,7 +144,7 @@ body[data-page='home'] main {
 /* ============================================================================
    THE TWO VOICES
    ============================================================================ */
-body[data-page='home'] :is(.statement__text, .tracks__title, .track__name, .work__title, .strip__title, .interlude__line, .about__intro, .about__quote, .footer__line, .nav-overlay__link) {
+body[data-page='home'] :is(.statement__text, .tracks__title, .work__title, .strip__title, .interlude__line, .about__intro, .about__quote, .footer__line, .nav-overlay__link) {
   font-family: var(--font-display);
   font-weight: 400;
   font-optical-sizing: auto;
@@ -195,14 +195,14 @@ body[data-page='home'] :is(.strip__title, .about__quote, .footer__line) {
   letter-spacing: -0.01em;
 }
 
-body[data-page='home'] :is(.track__name, .statement__name) {
+body[data-page='home'] :is(.statement__name) {
   font-size: var(--fs-title);
   line-height: 1.15;
   letter-spacing: 0;
 }
 
 /* the one text size: everything that is read, in the sans, at the same size and weight */
-body[data-page='home'] :is(.track__text, .about__body, .about__body p, .about__coda, .about__fact-value, .footnote__text) {
+body[data-page='home'] :is(.about__body, .about__body p, .about__coda, .footnote__text) {
   font-family: var(--font-sans, 'Neue Montreal', sans-serif);
   font-size: var(--fs-body);
   font-weight: 400;
@@ -438,6 +438,8 @@ body[data-page='home'] .statement__text {
   max-width: 12.5em;
   text-align: center;
   text-wrap: balance;
+  /* 2026-12-07: the same size as "Behind the visuals…" (.interlude__line) */
+  font-size: calc(var(--fs-headline) * 0.8);
 }
 
 /* ============================================================================
@@ -446,7 +448,9 @@ body[data-page='home'] .statement__text {
 body[data-page='home'] .tracks {
   position: relative;
   z-index: 1;
-  padding-block: var(--chapter) clamp(3rem, 6vw, 5rem);
+  /* 2026-12-07: less above (the chapter step was 7 to 12rem), so the headline and the television
+     stack, one composition, sit higher */
+  padding-block: clamp(4.5rem, 8vw, 7.5rem) clamp(3rem, 6vw, 5rem);
   color: var(--ink);
   background-color: var(--paper);
   background-image: var(--grain-dark);
@@ -494,80 +498,8 @@ body[data-page='home'] .tracks__title em {
   color: var(--wine);
 }
 
-body[data-page='home'] .tracks__stage {
-  margin-top: clamp(3.5rem, 7vw, 6rem);
-}
-
-body[data-page='home'] .tracks--pinned .tracks__stage {
-  margin-top: 0;
-}
-
-body[data-page='home'] .track__rule {
-  background: rgba(31, 19, 17, 0.14);
-}
-
-body[data-page='home'] .track__row {
-  padding-block: 0.85rem 0.9rem;
-}
-
-body[data-page='home'] .track__name {
-  transition: color 0.6s var(--ease-out);
-}
-
-body[data-page='home'] .track__no {
-  align-self: center;
-}
-
-/* the tracks waiting their turn stay legible (they used to fade almost away) */
-body[data-page='home'] .tracks--pinned .track__name {
-  color: rgba(31, 19, 17, 0.42);
-}
-
-body[data-page='home'] .tracks--pinned .track.is-active .track__name {
-  font-style: italic;
-  color: var(--wine);
-}
-
-/* the track descriptions: Neue Montreal sets its word spaces tight at this size, so they are
-   opened a little; a calmer line height and a measure that breaks into even lines */
-body[data-page='home'] .track__text {
-  max-width: 36ch;
-  letter-spacing: 0.006em;
-  word-spacing: 0.06em;
-  text-wrap: pretty;
-  color: rgba(31, 19, 17, 0.8);
-}
-
-/* one cohesive paragraph: a close line height (the shared reading rule above is more specific,
-   hence the doubled class), and the reveal's line masks laid out in a flex column, so their
-   negative margins cannot collapse into one another and open extra space between the lines */
-body[data-page='home'] .track__text.track__text {
-  line-height: 1.45;
-}
-
-body[data-page='home'] .track__text:has(.reveal-mask-line-mask, .reveal-line-mask) {
-  display: flex;
-  flex-direction: column;
-}
-
-/* the record: a gilt ring around the wine label */
-body[data-page='home'] .deck__record {
-  background:
-    radial-gradient(circle closest-side, var(--paper) 0 3%, transparent 3.3%),
-    radial-gradient(circle closest-side at 50% 30%, rgba(242, 232, 214, 0.55) 0 1.4%, transparent 1.7%),
-    radial-gradient(circle closest-side, var(--wine) 0 32%, var(--gilt) 32.3% 33.2%, #2a1418 33.5% 34.4%, transparent 34.6%),
-    radial-gradient(circle closest-side, transparent 0 38%, #191210 38.2% 41%, transparent 41.2% 96%, #191210 96.2%),
-    repeating-radial-gradient(circle closest-side, #1a1311 0 0.55%, #2b221e 0.75%, #1a1311 1.1%);
-}
-
-body[data-page='home'] .deck__label-name {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.2em;
-  line-height: 1.05;
-  letter-spacing: 0;
-  text-transform: none;
-}
+/* the stage below the headline: the television stack and its four screens (css/tv.css,
+   js/modules/tvStack.js). The record, tracklist and waveform it replaced were removed 2026-12-07. */
 
 /* ============================================================================
    SELECTED WORK: the strips on warm white (layout in css/work-archive.css)
@@ -724,10 +656,10 @@ body[data-page='home'] .about__body {
   gap: 1.3em;
   max-width: var(--measure);
   margin-top: clamp(8rem, 15vw, 13rem);
-  color: rgba(31, 19, 17, 0.82);
+  color: var(--ink); /* 2026-12-07: every paragraph the same black as the first (was 0.82) */
 }
 
-/* the first paragraph leads by colour only: every paragraph has the same size and weight */
+/* every paragraph has the same size, weight and (2026-12-07) colour */
 body[data-page='home'] .about__lead {
   color: var(--ink);
 }
@@ -751,22 +683,10 @@ body[data-page='home'] .about__coda {
   grid-column: 6 / span 6;
   grid-row: 4;
   max-width: var(--measure);
-  color: rgba(31, 19, 17, 0.82);
+  color: var(--ink); /* 2026-12-07: the same black as the first paragraph (was 0.82) */
 }
 
-body[data-page='home'] .about__fact {
-  display: grid;
-  grid-template-columns: minmax(7.5rem, 1fr) 2.4fr;
-  column-gap: var(--gutter);
-  align-items: baseline;
-  /* no rules above or below: a little more air instead */
-  margin-top: clamp(3.5rem, 7vw, 5.25rem);
-  padding-block: 0;
-}
-
-body[data-page='home'] .about__fact-value {
-  color: var(--ink);
-}
+/* (2026-12-07: the Disciplines line under the closing paragraph was removed) */
 
 /* ---------- the fun facts: five collectible cards ----------
    Small cards of aged paper, laid loosely on the desk of the listening room: each slightly turned
@@ -803,6 +723,28 @@ body[data-page='home'] .facts__title {
   font-size: var(--fs-display);
   line-height: 1.08;
   letter-spacing: -0.01em;
+}
+
+/* the heading's hover (js/modules/funFacts.js): the words scatter a little and settle back */
+body[data-page='home'] .facts__title-text {
+  cursor: default;
+}
+
+body[data-page='home'] .facts__word {
+  display: inline-block;
+  transition: transform 0.6s cubic-bezier(0.34, 1.45, 0.64, 1);
+  transition-delay: calc(var(--i, 0) * 28ms);
+}
+
+body[data-page='home'] .facts__title.is-shaken .facts__word {
+  transform: translate(var(--wx, 0px), var(--wy, 0px)) rotate(var(--wr, 0deg));
+  transition-duration: 0.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page='home'] .facts__word {
+    transition: none;
+  }
 }
 
 body[data-page='home'] .facts__spark {
@@ -848,7 +790,37 @@ body[data-page='home'] .facts__list {
   initial-value: 0px;
 }
 
+/* hover play (2026-12-07): when a card is picked up it hops once (--hop), a glint of light crosses
+   its paper once (--sheen), and while the cursor is over it the card leans a few pixels toward it
+   (--mx / --my, funFacts.js) and its paper turns slightly with it. All by position, never by a
+   transform on the text, so the words stay sharp; nothing runs while a card is at rest. */
+@property --hop {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --sheen {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: -1;
+}
+
+@keyframes fact-hop {
+  0% { --hop: 0px; }
+  38% { --hop: -9px; }
+  72% { --hop: 1.5px; }
+  100% { --hop: 0px; }
+}
+
+@keyframes fact-sheen {
+  from { --sheen: -0.35; }
+  to { --sheen: 1.35; }
+}
+
 body[data-page='home'] .fact {
+  --mx: 0px;
+  --my: 0px;
   --tx: 0; /* where the cursor is over the lifted card, -1..1 (funFacts.js): the light follows it */
   --ty: 0;
   --up: 0;
@@ -873,8 +845,8 @@ body[data-page='home'] .facts__list.is-measured .fact {
 
 body[data-page='home'] .facts__list.is-measured .fact__card {
   position: absolute;
-  left: calc(50% * (1 - var(--g)));
-  top: calc(var(--h0) * (1 - var(--g)) / 2 + var(--fy));
+  left: calc(50% * (1 - var(--g)) + var(--mx));
+  top: calc(var(--h0) * (1 - var(--g)) / 2 + var(--fy) + var(--my) + var(--hop));
   width: calc(100% * var(--g));
   min-height: calc(var(--h0) * var(--g));
 }
@@ -887,6 +859,8 @@ body[data-page='home'] .fact__card::before {
   z-index: -1;
   border-radius: 7px;
   background:
+    /* the glint, off the paper until a card is picked up */
+    linear-gradient(108deg, transparent calc(var(--sheen) * 100% - 16%), rgba(255, 252, 244, 0.7) calc(var(--sheen) * 100%), transparent calc(var(--sheen) * 100% + 16%)),
     radial-gradient(120% 80% at calc(20% + var(--tx) * 30%) calc(var(--ty) * 30%), rgba(255, 255, 255, 0.55), transparent 60%),
     linear-gradient(172deg, #fbf5e8, #f2e7d2);
   box-shadow:
@@ -895,8 +869,12 @@ body[data-page='home'] .fact__card::before {
     inset 0 0 0 6px rgba(31, 19, 17, 0.07),
     0 1px 1px rgba(31, 19, 17, 0.06),
     calc(var(--tx) * -7px) calc(10px + var(--up) * 16px + var(--ty) * -4px) calc(18px + var(--up) * 26px) calc(-10px - var(--up) * 4px) rgba(31, 19, 17, calc(0.26 + var(--up) * 0.1)),
-    0 24px 34px -24px rgba(31, 19, 17, 0.2);
-  transform: rotate(calc(var(--turn) * (1 - var(--up))));
+    0 24px 34px -24px rgba(31, 19, 17, 0.2),
+    /* the burgundy halo (2026-12-07): a soft glow that follows the card's edges and corners */
+    0 0 0 1px rgba(122, 20, 38, 0.12),
+    0 0 26px 3px rgba(122, 20, 38, 0.17),
+    0 0 60px 6px rgba(122, 20, 38, 0.07);
+  transform: rotate(calc(var(--turn) * (1 - var(--up)) + var(--tx) * var(--up) * 1.2deg));
   transition:
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
@@ -910,6 +888,14 @@ body[data-page='home'] .fact.is-tilting .fact__card::before {
 body[data-page='home'] .fact:is(.is-up, .is-picked, :target) {
   --up: 1;
   z-index: 2;
+}
+
+body[data-page='home'] .fact.is-hopping .fact__card {
+  animation: fact-hop 0.62s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+body[data-page='home'] .fact.is-hopping .fact__card::before {
+  animation: fact-sheen 0.95s cubic-bezier(0.4, 0, 0.3, 1);
 }
 
 body[data-page='home'] .fact__title {
@@ -931,7 +917,7 @@ body[data-page='home'] .fact__text {
   font-family: var(--font-sans, 'Neue Montreal', sans-serif);
   font-size: calc(0.95rem * var(--g));
   line-height: 1.5;
-  color: rgba(31, 19, 17, 0.8);
+  color: rgba(31, 19, 17, 0.9); /* a touch darker beside the glow (2026-12-07) */
 }
 
 /* narrower: two to a row */
@@ -1018,10 +1004,6 @@ body[data-page='home'] .fact__text {
   }
   body[data-page='home'] .about__quote {
     margin-block: clamp(3rem, 12vw, 4rem);
-  }
-  body[data-page='home'] .about__fact {
-    grid-template-columns: 1fr;
-    row-gap: 0.35rem;
   }
 }
 

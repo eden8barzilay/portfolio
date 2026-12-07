@@ -11,7 +11,7 @@ export function renderNav(root, { active = '' } = {}) {
   root.innerHTML = `
     <nav class="nav" data-nav>
       <div class="nav__inner">
-        <a class="nav__mark" href="/index.html">${siteInfo.name}</a>
+        <a class="nav__mark" href="/">${siteInfo.name}</a>
         <div class="nav__links">
           ${navLinks
             .map((l) => linkMarkup({ ...l }, `nav__link${l.anchor === active ? ' is-active' : ''}`))

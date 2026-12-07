@@ -79,7 +79,7 @@ export function initHorizontalCase({ track, hud, titles }) {
     panels.forEach((p, k) => p.classList.toggle('is-current', k === i));
 
     const id = panels[i].id;
-    if (id && history.replaceState) history.replaceState(null, '', i === 0 ? location.pathname : `#${id}`);
+    // the URL is left alone: no #panel hashes in the address bar
   }
 
   let ticking = false;

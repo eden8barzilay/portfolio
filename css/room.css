@@ -13,7 +13,14 @@
 
 .room {
   position: relative;
-  height: 480svh;
+  /* 2026-12-07: the camera's move takes 3.8 screens (to p 0.81) and the track ends just after the
+     collection is complete (p 0.875, listeningRoom.js): 3.8 x 0.875 / 0.81 = 4.1 screens + the
+     stage. (It was 680svh while the scroll turned every record; that held visitors too long.)
+     Then a short stretch to browse in before the page goes on (P_END 0.91: 4.27). */
+  /* 2026-12-07, third pass: the guided browse. After the collection is complete the scroll turns
+     every record past the front before the page goes on; the track ends at P_END, which
+     listeningRoom.js hands over as --room-p (1.62 with 11 records). 3.8 screens per 0.81 = 469.14svh. */
+  height: calc(100svh + var(--room-p, 1.62) * 469.14svh);
   background: #1c0609;
   color: var(--color-off-white);
 }
@@ -227,6 +234,8 @@
 
 .room__ui.is-on {
   opacity: 1;
+  /* its opacity follows the scroll (listeningRoom.js): only a short smoothing */
+  transition-duration: 0.18s;
 }
 
 .room__ui.is-on > * {
@@ -273,13 +282,15 @@
   height: 0;
   color: #fff;
   opacity: 0;
-  transition: opacity 0.7s var(--ease-out);
+  transition: opacity 0.35s var(--ease-out);
   pointer-events: none;
 }
 
+/* (2026-12-07: no delay: the instructions come up with the scroll, listeningRoom.js; the panel's
+   opacity follows the scroll and these only need to be on by then) */
 .room__ui.is-on .room__drag.is-on {
   opacity: 1;
-  transition-delay: 0.5s;
+  transition-delay: 0s;
 }
 
 /* sized with "Pick a record, any record.": the word takes the heading's size (--pk, set by
@@ -300,6 +311,11 @@
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
   opacity: 0.85;
+}
+
+/* (2026-12-07) the turntable cue's arrow in pure white, like its word (the browsing cue keeps 0.85) */
+.room__drag .room__drag-arrow {
+  opacity: 1;
 }
 
 .room__drag-word {
@@ -353,7 +369,7 @@
   gap: calc(12px * var(--k));
   color: #fff;
   opacity: 0;
-  transition: opacity 0.7s var(--ease-out);
+  transition: opacity 0.35s var(--ease-out);
 }
 
 /* The two lines are one composition (2026-12-06, round 2): "Drag to browse" is centred
@@ -369,7 +385,7 @@
 
 .room__ui.is-on .room__swipe.is-on {
   opacity: 1;
-  transition-delay: 0.9s;
+  transition-delay: 0s;
 }
 
 .room__ui.is-on .room__swipe.is-on.is-used {
@@ -424,6 +440,14 @@
 
 .room__ui.is-chosen .room__caption,
 .room__ui.is-chosen .room__play {
+  transition-delay: 0s;
+}
+
+/* the guided browse (the scroll turning the records): each record's name shows as it comes to the
+   front; Play still waits for the visitor's own choice */
+.room__ui.is-browsing .room__caption {
+  opacity: 1;
+  visibility: visible;
   transition-delay: 0s;
 }
 
@@ -570,7 +594,7 @@
 
 @media (max-width: 700px) {
   .room {
-    height: 400svh;
+    height: calc(100svh + var(--room-p, 1.62) * 370.37svh); /* 3 screens of move per 0.81 of p, the browse, + the stage */
   }
   .room__intro {
     left: var(--edge);

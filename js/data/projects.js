@@ -18,8 +18,9 @@
 import { media as baseMedia } from './media.js';
 import { mediaExtra } from './mediaExtra.js'; // second-round assets (tools/build-final-assets.ps1)
 import { mediaPosters } from './mediaPosters.js'; // the definitive VU posters (tools/build-vu-posters.ps1)
+import { mediaProduct } from './mediaProduct.js'; // the VU product photographs (tools/build-vu-product.ps1)
 
-const media = { ...baseMedia, ...mediaExtra, ...mediaPosters };
+const media = { ...baseMedia, ...mediaExtra, ...mediaPosters, ...mediaProduct };
 
 function m(key, alt) {
   const item = media[key];
@@ -289,7 +290,7 @@ export const projects = [
             media: m('vu/mockup-packaging', 'VU packaging: a slim black box with the pause symbol and a prism of colour'),
             text: [
               'Create a candy brand.',
-              'I read “candy” more widely than the sweet itself, as everything that sweetens our day. The small moments, experiences and little pleasures that make everyday life feel a little sweeter. The task stayed the same — a distinctive candy brand and its visual identity.',
+              'I read “candy” more widely than the sweet itself, as everything that sweetens our day. The small moments, experiences and little pleasures that make everyday life feel a little sweeter. The task remained to create a distinctive candy brand and its visual identity.',
             ],
           },
           {
@@ -431,10 +432,23 @@ export const projects = [
               m('vu/mockup-subway', 'VU tee back print in a subway corridor'),
             ],
           },
+        ],
+      },
+      {
+        // The Product (2026-12-07): the bubble wand and its box, the model's photograph left out
+        // (tools/build-vu-product.ps1 cuts the three product photographs out of brand book page 14)
+        id: 'product',
+        title: 'The Product',
+        panels: [
           {
-            layout: 'single',
+            layout: 'row',
+            mobileCols: 1,
             note: 'The bubble wand and its box',
-            media: [m('vu/book-14', 'VU bubble wand blown by a man in a VU beret, the wand and its clear case, and the slim black box with its dimensions')],
+            media: [
+              m('vu/product-wand', 'The VU bubble wand, white with a black grip, standing beside its clear case'),
+              m('vu/product-detail', 'The wand and its case lying side by side, and standing together'),
+              m('vu/product-box', 'The slim black VU box, 9 cm tall and 2.8 cm wide, with the pause symbol and “One pause can change the view.”'),
+            ],
           },
         ],
       },
@@ -915,7 +929,7 @@ export const projects = [
       // The closing film: the final title sequence (האלכימאי.mp4) with its soundtrack, the last thing in the case study
       {
         id: 'film',
-        title: 'The Title Sequence',
+        title: 'הפתיח', // Hebrew, as asked (2026-12-07); set in Frank Ruhl Libre (css/case-themes.css)
         kind: 'closing',
         panels: [
           {

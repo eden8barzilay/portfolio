@@ -33,7 +33,38 @@ import { prefersReducedMotion } from './utils.js';
                  the approach, so it never reads as a separate zoom)
     0.68 – 0.71  the last frame hands over to the top-down photograph
     0.72 – 0.83  the 3D layer takes over, the albums rise
-    0.81 – 1     the collection is interactive; then the stage scrolls away
+    0.81 – 0.86  the collection is interactive; "Pick a record, any record.", "Drag to browse" and
+                 "Drag" come up with the scroll (fully visible at 0.86)
+    0.87 – 1.55  the scroll presents the records: every record comes to the front in turn
+                 (BROWSE, a third of a screen each; they ease at the front without ever stopping)
+    1.55 – 1.62  a short stretch to browse in at the last record
+    1.62         the end of the track: the stage scrolls away with the page
+
+  The records (2026-12-07, second pass): the camera keeps its pace (p 0 – 0.81 takes the same
+  scroll as always: 3.8 screens, 3 on a phone) and the track ends just after the collection is
+  complete, all the albums up and both instructions fully visible (p 0.86), plus a short stretch
+  to browse in (to 0.91): from there the page simply scrolls on (css/room.css sets the length to match). The scroll
+  no longer turns the records one by one (that held visitors in the room long after everything
+  was on screen); dragging, clicking and a sideways swipe browse as before. With a mouse wheel or
+  trackpad a fast fling is eased from the moment the albums start to rise until the collection is
+  complete (never faster than VMAX screens a second), so the reveal cannot be skipped; this applies
+  only once the collection is loaded and only going down, and it ends the moment everything is up.
+  "Continue exploring" still glides straight on. The collection loads in the background from the start.
+
+  The records (2026-12-07, third pass, a guided browse): after the collection is complete, the stage
+  stays pinned while the scroll turns the records past the front one by one (absolute: the same
+  scroll position always shows the same record, so scrolling back returns to them), the name of
+  each under it. The wheel guard now runs to the last record, at a gentler pace through the
+  browse (VMAX_BROWSE), so a fling still moves the records, steadily, and is never dropped or
+  frozen. Only then does the page move on. css/room.css sets the length from --room-p (P_END).
+
+  One interaction is enough (2026-12-07, fourth pass): the guided browse holds the stage only until
+  the visitor has done one meaningful thing in the room: chosen a record (one click places it on
+  the platter), taken the tonearm, or pressed Play. At that moment the room lets go (unlock): the
+  track is cut short right where the visitor is (--room-p shrinks to the current progress; the
+  scroll position and the picture stay exactly where they are, as progress is measured from the
+  top of the track), the wheel guard ends and the scroll stops turning the records. The next scroll
+  down carries the stage away to the next section.
 */
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -45,6 +76,25 @@ const smooth = (a, b, x) => {
 const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 
 const MOVE = [0.02, 0.66];
+const P_ROOM = 0.81; // the collection opens; the scroll after it belongs to the records
+// the end of the track: the collection complete (0.86), then a short stretch to browse in (about
+// a fifth of a screen, one ordinary wheel gesture; 2026-12-07, was 0.875, then 0.97) before the page
+// goes on. Distance, never a timer.
+const UI_IN = [0.81, 0.86]; // the instructions come up with the scroll; complete at 0.86
+// the guided browse: the scroll turns the records past the front, every record once
+const BROWSE_FROM = 0.87;
+const BROWSE_STEP = 0.068; // per record: a third of a screen (a quarter on a phone)
+const BROWSE_STEPS = records.length - 1; // from the first record to the last
+const BROWSE_TO = BROWSE_FROM + BROWSE_STEPS * BROWSE_STEP;
+// the records slow at the front and speed between: 0 would be an even pace, 1 a full stop (never)
+const DETENT = 0.6;
+const P_END = BROWSE_TO + 0.07; // then a third of a screen at the last record before the page goes on
+const GUARD_FROM = 0.72; // the wheel is eased from here (the albums begin to rise)…
+const GUARD_TO = BROWSE_TO; // …to the last record at the front
+const browseOffset = (pp) => {
+  const x = clamp((pp - BROWSE_FROM) / BROWSE_STEP, 0, BROWSE_STEPS);
+  return x - (DETENT * Math.sin(2 * Math.PI * x)) / (2 * Math.PI);
+};
 const REFRAME = [0.36, 0.68];
 const HANDOVER = [0.68, 0.71];
 // the plinth in the top-down photograph (source px), used to frame the turntable
@@ -139,11 +189,38 @@ export function initListeningRoom(root) {
   let final = null;
   let pTarget = 0;
   let p = 0;
+  // scroll share q → progress p: one even pace, from the wide room to the complete collection
+  let pEnd = P_END; // the end of the track; cut short once the visitor has interacted (unlock)
+  const pOf = (q) => q * pEnd;
+  const qOf = (pp) => pp / pEnd;
   let room3d = null;
   let ready3d = false;
   let loading = null;
   let interactive = false;
   let failed = false;
+  let lastOff = 0; // the records turned by the scroll, as last handed to the collection
+  let fbOff = 0;
+  root.style.setProperty('--room-p', P_END.toFixed(4)); // the length of the track (css/room.css)
+
+  // One meaningful interaction (a record chosen, the arm taken, Play) releases the room at once.
+  // Progress is measured from the top of the track at a fixed rate (the track's length is
+  // 100svh + pEnd x a fixed number of screens, css/room.css), so cutting the track short to the
+  // current progress moves nothing on screen: it only removes what lay ahead.
+  let unlocked = false;
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    // a guided glide under way stops where it is (it would carry the page on by itself)
+    wTarget = null;
+    wLast = 0;
+    cancelAnimationFrame(wRaf);
+    wRaf = 0;
+    readScroll();
+    pEnd = Math.min(P_END, Math.max(pTarget, P_ROOM) + 0.004);
+    root.style.setProperty('--room-p', pEnd.toFixed(4));
+    readScroll();
+    window.ScrollTrigger?.refresh(); // the sections below have moved up
+  }
 
   // ---------- framing ----------
   // Placements are in source-frame pixels: screen = s * framePx + (tx, ty).
@@ -190,7 +267,7 @@ export function initListeningRoom(root) {
       const b = uiBox();
       cueOffset = { x: x - (s.x - b.left), y: y - (s.y - b.top) };
     }
-    if (phase === 'ready' && room3d && cueOffset) {
+    if ((phase === 'ready' || onDeck) && room3d && cueOffset) {
       const s = room3d.stylusScreen();
       const b = uiBox();
       dragCue.style.left = `${(s.x - b.left + cueOffset.x).toFixed(1)}px`;
@@ -206,8 +283,15 @@ export function initListeningRoom(root) {
     if (live && !room3d.armMoved && !cueOffset) placeDragCue();
     const waiting = phase === 'ready' && !playedOnce; // a record on the platter, not yet played
     const first = !dragUsed && !room3d?.armMoved && phase === 'idle'; // the arm as photographed
-    if (waiting) placeDragCue();
-    dragCue?.classList.toggle('is-on', live && (first || waiting));
+    // (2026-12-07) with a record on the turntable, "Drag" shows exactly while the needle is parked
+    // on its rest beside the record, ready to be taken; it goes as soon as the arm leaves the rest
+    // (playing, paused over the record, or in the hand) and comes back when the arm is home again,
+    // through every change of record. followNeedle checks the arm on every frame.
+    const deck = live && onDeck;
+    const resting = deck && room3d.armResting;
+    if (waiting || resting) placeDragCue();
+    dragCue?.classList.toggle('is-on', live && (first || resting));
+    followNeedle(deck);
     // the browsing cue stays (quieter once the visitor has browsed): the records go round endlessly
     swipeCue?.classList.toggle('is-on', interactive && ((!!room3d && ready3d) || failed));
     swipeCue?.classList.toggle('is-used', chosen);
@@ -317,12 +401,28 @@ export function initListeningRoom(root) {
     } else {
       clean.style.visibility = 'hidden';
     }
-    const nowInteractive = p > 0.81 && ((room3d && ready3d) || failed);
+    const nowInteractive = p > P_ROOM && ((room3d && ready3d) || failed);
     if (nowInteractive !== interactive) {
       interactive = nowInteractive;
       ui.classList.toggle('is-on', interactive);
       ui.inert = !interactive;
     }
+    // the instructions follow the scroll (both ways), complete at UI_IN[1], before the track ends
+    ui.style.opacity = interactive && !reduced ? smooth(UI_IN[0], UI_IN[1], p).toFixed(3) : '';
+    // the guided browse: the scroll turns the records; each one's name shows as it comes forward
+    const off = browseOffset(p);
+    // (once the visitor has interacted the scroll no longer turns the records: the row stays
+    // where the visitor left it, with the chosen record going onto the platter)
+    if (unlocked) {
+      // nothing to turn
+    } else if (room3d && ready3d && Math.abs(off - lastOff) > 1e-4) {
+      lastOff = off;
+      room3d.browseTo(off);
+    } else if (failed && Math.round(off) !== fbOff) {
+      fbStep(Math.round(off) - fbOff, true);
+      fbOff = Math.round(off);
+    }
+    ui.classList.toggle('is-browsing', interactive && p >= BROWSE_FROM);
     showDragCue();
     if (failed) fallback.style.opacity = show.toFixed(3);
 
@@ -333,12 +433,107 @@ export function initListeningRoom(root) {
     if (p > 0.15) ensure3D();
   }
 
+  // ---------- the reveal cannot be flung past (mouse wheel / trackpad) ----------
+  // Scrolling down from the moment the albums begin to rise until the collection is complete (all
+  // up, the instructions fully visible), and only once the collection is loaded (never while
+  // anything is still loading: there the browser scrolls as ever), wheel scrolling is carried out
+  // here: the same distance, eased, never faster than VMAX screens a second. That stretch is under a
+  // screen long, so it costs at most about half a second. Slow frames never slow it (it moves by the
+  // time that has passed). Scrolling up, and everything after the collection is complete (the short
+  // browsing stretch and the way on), is the browser's own.
+  const VMAX = 1.3;
+  const VMAX_BROWSE = 0.8; // through the records: about two and a half records a second at most
+  let wTarget = null;
+  let wPos = 0;
+  let wRaf = 0;
+  let wLast = 0;
+  // the guarded stretch, in page px: from the albums beginning to rise to the moment the collection
+  // is complete, and on through the guided browse to the last record (GUARD_TO; 2026-12-07, third
+  // pass: VMAX_BROWSE through the records). After that the wheel is the browser's own again, so the
+  // short stretch at the last record and the way on are never slowed.
+  function guardWindow() {
+    const len = root.offsetHeight - H;
+    return [root.offsetTop + qOf(GUARD_FROM) * len, root.offsetTop + qOf(GUARD_TO) * len];
+  }
+  // a wheel movement from y by dy that would touch the stretch (one hard flick can be well over a
+  // screen, so where it would land counts, not only where the page is)
+  function inCollection(y, dy) {
+    if (unlocked || !room3d || !ready3d) return false; // loaded: the albums can rise; released: free
+    const [a, b] = guardWindow();
+    return Math.max(y, y + dy) >= a - 2 && Math.min(y, y + dy) < b - 1;
+  }
+  function wheelStep(now) {
+    wRaf = 0;
+    const dt = Math.min(0.12, wLast ? (now - wLast) / 1000 : 0.016);
+    wLast = now;
+    if (Math.abs(window.scrollY - wPos) > 3) {
+      // moved by something else (scrollbar, keys, a touch): hand straight back, never pull back
+      wTarget = null;
+      wLast = 0;
+      return;
+    }
+    const diff = wTarget - wPos;
+    if (Math.abs(diff) < 0.5) {
+      wTarget = null;
+      wLast = 0;
+      return;
+    }
+    // the steady pace holds through the stretch; before and after it the glide runs free
+    const [ga, gb] = guardWindow();
+    const inside = wPos >= ga - 1 && wPos < gb - 1 && room3d && ready3d;
+    const browsing = wPos >= root.offsetTop + qOf(BROWSE_FROM) * (root.offsetHeight - H) - 1;
+    const vmax = (inside ? (browsing ? VMAX_BROWSE : VMAX) : 8) * H * dt;
+    let next = wPos + (clamp(diff * (1 - Math.pow(0.004, dt)), -vmax, vmax) || Math.sign(diff) * 0.5);
+    // The release: a glide going down leaves the stretch only once the collection is complete on
+    // screen (the albums up, the instructions fully visible). The camera eases a little behind the
+    // scroll, so a fast fling can reach the end first: it waits there the moment it takes the
+    // picture to catch up (a fraction of a second; scrolling at an ordinary pace never meets it).
+    const complete = unlocked || (interactive && p >= GUARD_TO - 0.003);
+    if (diff > 0 && wPos < gb - 1 && next >= gb - 1 && room3d && ready3d && !complete) next = gb - 2;
+    wPos = next;
+    window.scrollTo({ top: wPos, behavior: 'instant' });
+    wRaf = requestAnimationFrame(wheelStep);
+  }
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (reduced || e.defaultPrevented || e.ctrlKey || !H) return;
+      const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? H : 1;
+      const dy = e.deltaY * unit;
+      if (Math.abs(e.deltaX * unit) > Math.abs(dy)) return;
+      // Only scrolling down through the reveal, before the collection is complete, is eased.
+      // Scrolling up, and everything once the collection is complete, is the browser's own: a glide
+      // under way stops and the browser takes this event as it is (2026-12-07).
+      const complete = unlocked || (interactive && p >= GUARD_TO - 0.003);
+      if (dy <= 0 || complete || (wTarget === null && !inCollection(window.scrollY, dy))) {
+        if (wTarget !== null && (dy <= 0 || complete)) {
+          wTarget = null;
+          wLast = 0;
+          cancelAnimationFrame(wRaf);
+          wRaf = 0;
+        }
+        return;
+      }
+      e.preventDefault();
+      cancelAnimationFrame(gliding);
+      if (wTarget === null) wPos = wTarget = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      // a hard fling queues at most about a screen past the stretch's start (the way to it is not lost)
+      const [ga] = guardWindow();
+      const edge = Math.max(0, ga - wPos);
+      const q = H + edge;
+      wTarget = clamp(clamp(wTarget + dy, wPos - q, wPos + q), 0, max);
+      if (!wRaf) wRaf = requestAnimationFrame(wheelStep);
+    },
+    { passive: false }
+  );
+
   // ---------- scroll, eased ----------
   let raf = 0;
   let last = 0;
   function readScroll() {
     const r = root.getBoundingClientRect();
-    pTarget = clamp(-r.top / Math.max(1, root.offsetHeight - H));
+    pTarget = pOf(clamp(-r.top / Math.max(1, root.offsetHeight - H)));
   }
   function tick(now) {
     raf = 0;
@@ -381,7 +576,9 @@ export function initListeningRoom(root) {
           onFocus: (i, rec) => setCaption(rec),
           onState: (s) => setState(s),
           onHandle: choose,
+          onPick: unlock, // a record chosen (one click): the room lets go at once
           onArmGrab: () => {
+            unlock(); // the turntable used: the room lets go at once
             dragUsed = true;
             playedOnce = true; // the visitor has found the arm: the cue is no longer needed
             showDragCue();
@@ -410,9 +607,33 @@ export function initListeningRoom(root) {
   // phase: 'placing' (a chosen record on its way to the platter) · 'ready' (on the platter, silent,
   // waiting for Play or the needle) · 'loading' (the arm going down) · 'playing' · 'paused' · 'ended'
   let phase = 'idle';
+  // a record is on the turntable (kept through 'placing' while one record replaces another)
+  let onDeck = false;
+  // while a record is down, the cue watches the arm: on while it rests, following the needle
+  let followRaf = 0;
+  function followNeedle(on) {
+    if (!on) {
+      cancelAnimationFrame(followRaf);
+      followRaf = 0;
+      return;
+    }
+    if (followRaf) return;
+    const step = () => {
+      followRaf = onDeck && interactive ? requestAnimationFrame(step) : 0;
+      if (!followRaf) return;
+      const resting = room3d.armResting;
+      if (resting !== dragCue.classList.contains('is-on')) dragCue.classList.toggle('is-on', resting);
+      if (resting) placeDragCue();
+    };
+    followRaf = requestAnimationFrame(step);
+  }
   function setState(s) {
     phase = s.phase;
+    if (phase === 'idle') onDeck = false;
+    else if (phase !== 'placing') onDeck = true;
     announce(s);
+    // a record chosen or played (the 3D scene, Play, or the flat fallback): the room lets go
+    if (s.phase === 'placing' || s.phase === 'loading' || s.phase === 'playing') unlock();
     if (s.phase === 'loading' || s.phase === 'playing') {
       dragUsed = true;
       playedOnce = true;
@@ -505,10 +726,12 @@ export function initListeningRoom(root) {
     Object.assign(fallbackDisc.style, { width: `${d}px`, height: `${d}px`, left: `${final.fx - d / 2}px`, top: `${final.fy - d / 2}px` });
   }
   let fbWhoosh = null;
-  function fbStep(dir) {
-    choose();
-    import('./whoosh.js').then(({ createWhoosh }) => (fbWhoosh ||= createWhoosh()).play(dir)).catch(() => {});
-    fbIndex = (fbIndex + dir + records.length) % records.length;
+  function fbStep(dir, byScroll = false) {
+    if (!byScroll) {
+      choose();
+      import('./whoosh.js').then(({ createWhoosh }) => (fbWhoosh ||= createWhoosh()).play(Math.sign(dir))).catch(() => {});
+    }
+    fbIndex = (((fbIndex + dir) % records.length) + records.length) % records.length;
     setCaption(records[fbIndex]);
   }
   // the flat fallback plays the same sound: needle, crackle, then the preview
@@ -565,7 +788,14 @@ export function initListeningRoom(root) {
     p = pTarget;
     apply();
   });
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => ensure3D());
+  // the collection loads in the background from the start (Three.js, the covers, the discs, the
+  // arm; the scene is compiled and its textures uploaded a piece per idle moment), so it is ready
+  // long before the camera reaches the turntable: at the first idle moment, at the latest after
+  // two seconds, or at the first scroll, whichever comes first
+  const early = () => ensure3D();
+  if (window.requestIdleCallback) requestIdleCallback(early, { timeout: 2000 });
+  else setTimeout(early, 1200);
+  window.addEventListener('scroll', early, { once: true, passive: true });
 
   // first visit: the room fades up, then the headline; the rest of the move loads behind it
   const html = document.documentElement;

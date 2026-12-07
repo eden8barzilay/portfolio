@@ -96,9 +96,9 @@ export const albums = {
     albumUrl: album(1318764),
   },
   'daft-punk-discovery': {
-    trackId: 3135555,
+    trackId: 3135565,
     albumId: 302127,
-    track: 'Digital Love',
+    track: 'Face to Face',
     artist: 'Daft Punk',
     album: 'Discovery',
     albumUrl: album(302127),

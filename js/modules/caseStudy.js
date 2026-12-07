@@ -457,7 +457,7 @@ function nextPanel(project, id, headingId, label) {
               : ''
           }
           <div class="next__foot">
-            <a class="next__all" href="/index.html#work">← All Work</a>
+            <a class="next__all" href="/#work">← All Work</a>
             <button class="next__restart" type="button" data-goto="0">Back to start ↺</button>
             ${(project.links || []).map((l) => `<a class="next__ext" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}
             <a class="next__mail" href="mailto:${siteInfo.email}">${siteInfo.email}</a>
@@ -508,7 +508,7 @@ export function renderHud(root, project, entries) {
   });
 
   root.innerHTML = `
-    <a class="hud__back" href="/index.html#work"><span aria-hidden="true">←</span> All Work</a>
+    <a class="hud__back" href="/#work"><span aria-hidden="true">←</span> All Work</a>
     <nav class="hud__markers" aria-label="${esc(project.title)} sections">
       <ol>
         ${markers

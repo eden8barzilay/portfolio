@@ -15,7 +15,7 @@ import { prefersReducedMotion } from './utils.js';
   movement. Work happens only while the cursor is near a headline and settles to rest.
 */
 
-const HEADLINES = '.statement__text, .tracks__title, .work__title, .interlude__line, .about__quote';
+const HEADLINES = '.statement__text, .tracks__title, .work__title, .interlude__line, .about__intro, .about__quote';
 const REACH = 190; // px: how far from a word the cursor is felt
 const PUSH = 5; // px: the furthest a word moves
 const SLANT = 3.5; // deg

@@ -60,6 +60,18 @@
   white-space: nowrap;
 }
 
+/* while "Selected work" is carried into place (js/modules/workTitleFly.js) it may rise above the
+   band's top edge: the band lets it out upwards and to the sides (never downwards) */
+.work__head.has-fly {
+  overflow: visible;
+  clip-path: inset(-300vh -50vw 0 -50vw);
+}
+
+.work__title.is-flying {
+  position: relative;
+  z-index: 2;
+}
+
 /* ---------- the strips ---------- */
 .work__body {
   padding-block: clamp(4rem, 8vw, 7rem) clamp(5rem, 10vw, 9rem);

@@ -8,9 +8,9 @@ import { esc, prefersReducedMotion } from './utils.js';
 
   The telephone is a photograph (assets/footer/telephone.jpg, tools/build-footer-phone.ps1): a
   burgundy handset hanging from its coiled cord, which starts at the footer's top edge, as if it
-  hung down from the page above. Its white ground is multiplied into the footer's paper. It is the
-  contact link itself: it rings once (a small jolt on its cord) when the footer is revealed; on
-  hover / focus it swings gently; a click opens an email. The address is always written out
+  hung down from the page above. Its white ground is multiplied into the footer's paper. It is purely
+  visual, not a link: it rings once (a small jolt on its cord) when the footer is revealed; on
+  hover it swings gently; clicking it does nothing. The phone number and email are written out
   beside it, so contacting never depends on the picture.
 
   The name is not repeated large here: the logo stays in the top-left corner over the footer
@@ -43,9 +43,9 @@ export function renderFooter(root) {
           </div>
 
           <figure class="footer__phone">
-            <a class="phone" href="${mail}" aria-label="Pick up the phone: email ${esc(siteInfo.email)}" data-phone>
-              <img class="phone__img" src="/assets/footer/telephone.jpg?v=2" width="941" height="1670" alt="" loading="lazy" decoding="async" />
-            </a>
+            <div class="phone" aria-hidden="true" data-phone>
+              <img class="phone__img" src="/assets/footer/telephone.jpg?v=2" width="941" height="1670" alt="" loading="lazy" decoding="async" draggable="false" />
+            </div>
             <figcaption class="t-label footer__phone-caption" aria-hidden="true" data-reveal="fade">
               <span class="footer__phone-idle">Pick up the receiver</span>
               <span class="footer__phone-live">Dialling Eden…</span>
@@ -71,11 +71,143 @@ export function renderFooter(root) {
   });
 
   revealFooter(root, footer);
+  // no native drag on the phone: the browser would show a ghost copy of the picture by the cursor
+  // (pointer events are untouched, so the hover swing and the bounce work as ever)
+  footer.querySelector('[data-phone]')?.addEventListener('dragstart', (e) => e.preventDefault());
   ringOnce(root, footer.querySelector('[data-phone]'));
   springOnTouch(footer.querySelector('[data-phone]'));
+  swingOnCord(footer.querySelector('[data-phone]'));
 }
 
-/** the receiver springs on its cord when the cursor arrives, on a tap, or on keyboard focus
+/*
+  The receiver on its cord, played with (2026-12-07). A small spring simulation drives the CSS
+  `rotate` and `translate` properties of the picture (they compose with the keyframe hop and ring,
+  which use `transform`), always about the top of the cord, so the cord never leaves the page edge.
+    mouse   while the cursor is over it, it leans a little towards the cursor and lifts slightly, as
+            if about to be picked up; brushing across it gives it a push in that direction; pressing
+            tugs it up. When the cursor leaves it swings home and settles exactly where it hung.
+    touch   a tap pushes it from where the finger landed and shows "Dialling Eden…"; a sideways
+            drag swings it with the finger. The phone is not a link: it never opens anything.
+  Reduced motion: none of this; the picture just hangs still.
+*/
+function swingOnCord(phone) {
+  if (!phone || prefersReducedMotion()) return;
+  const img = phone.querySelector('.phone__img');
+  const figure = phone.closest('.footer__phone');
+  const MAX = 6; // degrees: the swing eases towards this, never stops against it
+  let angle = 0; // degrees
+  let vel = 0;
+  let lift = 0; // px, negative = up
+  let liftVel = 0;
+  let lean = 0; // target angle while the cursor is over it
+  let liftTarget = 0;
+  let raf = 0;
+  let last = 0;
+
+  const step = (now) => {
+    const dt = Math.min(0.034, (now - last) / 1000 || 0.016);
+    last = now;
+    // a pendulum on a springy cord: stiff enough to come home, light damping so it sways a little
+    vel += (-(angle - lean) * 38 - vel * 3.4) * dt;
+    angle += vel * dt;
+    liftVel += (-(lift - liftTarget) * 90 - liftVel * 9) * dt;
+    lift += liftVel * dt;
+    img.style.rotate = `${(MAX * Math.tanh(angle / MAX)).toFixed(3)}deg`; // a soft limit
+    img.style.translate = `0 ${lift.toFixed(2)}px`;
+    const resting = Math.abs(angle - lean) < 0.01 && Math.abs(vel) < 0.01 && Math.abs(lift - liftTarget) < 0.05 && Math.abs(liftVel) < 0.05;
+    if (resting && lean === 0 && liftTarget === 0) {
+      img.style.rotate = '';
+      img.style.translate = '';
+      raf = 0;
+      return;
+    }
+    raf = requestAnimationFrame(step);
+  };
+  const wake = () => {
+    if (raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(step);
+  };
+  const push = (v) => {
+    vel = Math.max(-34, Math.min(34, vel + v));
+    wake();
+  };
+  // where the pointer is, across the picture: -1 (left edge) .. 1 (right edge)
+  const across = (e) => {
+    const r = phone.getBoundingClientRect();
+    return Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.454) * 2.2));
+  };
+
+  // ---- mouse ----
+  let lastX = null;
+  let lastT = 0;
+  phone.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    lastX = e.clientX;
+    lastT = performance.now();
+    liftTarget = -6;
+    wake();
+  });
+  phone.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    // the bottom of a hanging thing swings away from the cursor's push and leans after its pull
+    lean = -across(e) * 2.2;
+    const now = performance.now();
+    if (lastX !== null) {
+      const v = (e.clientX - lastX) / Math.max(8, now - lastT); // px per ms
+      if (Math.abs(v) > 0.25) push(v * 4);
+    }
+    lastX = e.clientX;
+    lastT = now;
+    wake();
+  });
+  phone.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    lean = 0;
+    liftTarget = 0;
+    lastX = null;
+    wake();
+  });
+  phone.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    liftVel -= 320; // a tug on the receiver
+    wake();
+  });
+
+  // ---- touch ----
+  let liveTimer = 0;
+  let touch = null;
+  const setLive = (on) => {
+    figure?.classList.toggle('is-live', on);
+    clearTimeout(liveTimer);
+    if (on) liveTimer = setTimeout(() => figure?.classList.remove('is-live'), 4000);
+  };
+  phone.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    touch = { x: e.clientX, t: performance.now(), moved: false };
+  });
+  phone.addEventListener('pointermove', (e) => {
+    if (!touch || e.pointerType === 'mouse') return;
+    const dx = e.clientX - touch.x;
+    if (Math.abs(dx) > 6) touch.moved = true;
+    const now = performance.now();
+    push((dx / Math.max(8, now - touch.t)) * 10);
+    touch.x = e.clientX;
+    touch.t = now;
+  });
+  phone.addEventListener('pointerup', (e) => {
+    if (!touch || e.pointerType === 'mouse') return;
+    if (!touch.moved) {
+      const at = across(e);
+      push(-(Math.sign(at) || 1) * (16 + Math.abs(at) * 22)); // pushed away from where the finger landed
+    }
+    if (!touch.moved) setLive(true); // a tap shows "Dialling Eden…"; the phone opens nothing
+    touch = null;
+  });
+  phone.addEventListener('pointercancel', () => (touch = null));
+}
+
+/** the receiver springs on its cord when the cursor arrives, or on a tap
     (css/footer.css .is-bouncing); each new touch starts it again, and it always finishes */
 function springOnTouch(phone) {
   if (!phone || prefersReducedMotion()) return;
@@ -89,9 +221,6 @@ function springOnTouch(phone) {
   });
   phone.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse') bounce();
-  });
-  phone.addEventListener('focus', () => {
-    if (phone.matches(':focus-visible')) bounce();
   });
   phone.addEventListener('animationend', (e) => {
     if (e.animationName === 'phone-bounce') phone.classList.remove('is-bouncing');

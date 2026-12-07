@@ -143,6 +143,10 @@
   /* it hangs from the top of its cord: it swings about that point */
   transform-origin: 45.4% 0;
   transition: transform 1.6s cubic-bezier(0.3, 1.25, 0.45, 1);
+  /* no native drag preview (a ghost copy by the cursor); pointer events stay on for the swing */
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* touched (the cursor arrives, a tap, keyboard focus): the receiver springs on its coiled cord. It
@@ -206,12 +210,20 @@
   transform: translateY(6px);
 }
 
+/* touch: a sideways drag swings the receiver (footer.js swingOnCord); vertical drags still scroll */
+.phone {
+  touch-action: pan-y;
+}
+
+/* .is-live: touched on a phone, "Dialling Eden…" until the second tap or a few seconds pass */
+.footer__phone.is-live .footer__phone-idle,
 .footer__phone:has(.phone:hover) .footer__phone-idle,
 .footer__phone:has(.phone:focus-visible) .footer__phone-idle {
   opacity: 0;
   transform: translateY(-6px);
 }
 
+.footer__phone.is-live .footer__phone-live,
 .footer__phone:has(.phone:hover) .footer__phone-live,
 .footer__phone:has(.phone:focus-visible) .footer__phone-live {
   opacity: 1;

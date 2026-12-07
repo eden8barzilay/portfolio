@@ -87,8 +87,9 @@ export function initMotion(root = document) {
           linesClass: 'reveal-line',
           wordsClass: 'type-word',
           autoSplit: true,
+          // (data-reveal-self: split only; the heading makes its own entrance, workTitleFly.js)
           onSplit: (self) =>
-            gsap.fromTo(
+            el.hasAttribute('data-reveal-self') ? undefined : gsap.fromTo(
               self.lines,
               { yPercent: 70, opacity: 0, filter: 'blur(6px)' },
               {
@@ -97,7 +98,13 @@ export function initMotion(root = document) {
                 filter: 'blur(0px)',
                 ease: 'power2.out',
                 stagger: 0.35,
-                scrollTrigger: { trigger: el, start: 'top 90%', end: 'bottom 62%', scrub: 0.8 },
+                // (a heading that is carried by the scroll, workTitleFly.js, is timed to its band instead)
+                scrollTrigger: {
+                  trigger: (el.dataset.revealTrigger && el.closest(el.dataset.revealTrigger)) || el,
+                  start: el.dataset.revealStart || 'top 90%',
+                  end: el.dataset.revealEnd || 'bottom 62%',
+                  scrub: 0.8,
+                },
               }
             ),
         });

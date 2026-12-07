@@ -2,7 +2,7 @@ import { renderNav } from './modules/nav.js';
 import { renderFooter } from './modules/footer.js';
 import { initListeningRoom } from './modules/listeningRoom.js';
 import { initStickyName } from './modules/stickyName.js';
-import { renderTracklist } from './modules/tracklist.js';
+import { renderTracklist } from './modules/tvStack.js';
 import { renderWorkArchive } from './modules/workArchive.js';
 import { initEditorial } from './modules/editorial.js';
 import { initMotion } from './modules/motion.js';
@@ -10,6 +10,7 @@ import { initAtelier } from './modules/atelier.js';
 import { initPageTone } from './modules/pageTone.js';
 import { initCursorType } from './modules/cursorType.js';
 import { initFunFacts } from './modules/funFacts.js';
+import { initWorkTitleFly } from './modules/workTitleFly.js';
 
 if (window.gsap && window.ScrollTrigger) {
   window.gsap.registerPlugin(window.ScrollTrigger);
@@ -41,6 +42,8 @@ initAtelier(document.getElementById('main'));
 initCursorType(document.getElementById('main'));
 // the fun facts: cards that answer the cursor (or a tap)
 initFunFacts(document.getElementById('fun-facts'));
+// "Selected work" is carried by the scroll from the middle of the screen into its place
+initWorkTitleFly(document);
 
 if (window.ScrollTrigger) {
   window.addEventListener('load', () => window.ScrollTrigger.refresh());
@@ -63,5 +66,12 @@ document.addEventListener('click', (e) => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const top = url.hash === '#contact' ? document.documentElement.scrollHeight : target.getBoundingClientRect().top + window.scrollY;
   window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
-  history.pushState(null, '', url.hash);
+  // the address bar stays a clean barzieden.com: no #work / #about
+});
+
+// Arriving from a case study ("All Work" links to /#work): let the browser land on
+// the section, then drop the hash from the address bar.
+window.addEventListener('load', () => {
+  if (!location.hash) return;
+  setTimeout(() => history.replaceState(null, '', location.pathname + location.search), 400);
 });

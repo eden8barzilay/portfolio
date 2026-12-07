@@ -63,6 +63,29 @@ body[data-project='vu'] .panel__title--display {
   letter-spacing: 0.06em;
 }
 
+/* Larger standalone images (2026-12-07, VU only): a panel showing one image (or The Product's three
+   photographs) sets its heading beside the image instead of above it, so the image takes the panel's
+   full height: about a quarter larger. The heading stays pinned at the top like every heading;
+   images keep their proportions (the group is still sized by .pm). Phones keep heading above image. */
+@media (min-width: 781px) {
+  body[data-project='vu'] :is(.panel--quiet:has(.pm[data-layout='single']), #product) .panel__inner {
+    grid-template-columns: clamp(190px, 17vw, 300px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: clamp(32px, 4.5vw, 88px);
+  }
+
+  body[data-project='vu'] :is(.panel--quiet:has(.pm[data-layout='single']), #product) .panel__inner > .panel__text {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  body[data-project='vu'] :is(.panel--quiet:has(.pm[data-layout='single']), #product) .panel__inner > .panel__visual {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
 /* ---------- LUCIEN ---------- */
 body[data-project='lucien'] {
   --cs-bg: #060115;
@@ -119,7 +142,8 @@ body[data-project='the-alchemist'] {
    caption name and title; Neue Montreal for every paragraph, label, note and control, at one weight.
    (Before, the first paragraph of each section was set in the serif and the rest in the sans.) */
 body[data-project='the-alchemist'] {
-  --cs-font-display: 'Fraunces', var(--font-serif);
+  /* Frank Ruhl Libre only draws the Hebrew film title (Fraunces has no Hebrew letters) */
+  --cs-font-display: 'Fraunces', 'Frank Ruhl Libre', var(--font-serif);
   --cs-font-body: var(--font-sans);
   --cs-font-label: var(--font-sans);
 }
@@ -275,3 +299,46 @@ body[data-project='lucien'] .panel--archetypes .tile {
 body[data-project='lucien'] .panel--archetypes .tile__cap {
   justify-content: flex-start;
 }
+
+/* ---------- THE logo on every case study, in the project's colour (2026-12-07) ----------
+   The stacked homepage logo (js/modules/caseLogo.js; .logo in css/base.css), at the homepage
+   corner's size and place. It is outside the nav (whose difference blend would invert any colour),
+   so the colour set here is the colour seen. The nav's one-line name is hidden on these pages. */
+.has-case-logo .nav__mark {
+  visibility: hidden;
+}
+
+.case-logo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: calc(var(--z-nav) + 1);
+  display: block;
+  font-size: 19px; /* each line, as in the homepage corner */
+  line-height: 0.86;
+  color: var(--case-logo, var(--cs-fg));
+  transition: color 0.35s var(--ease-out), opacity 0.35s var(--ease-out);
+}
+
+/* the homepage corner's small-size optical setting (css/hero.css, .is-docked) */
+.case-logo .logo {
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: 0.005em;
+}
+
+.case-logo:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
+}
+
+/* the mobile menu open: the logo steps aside for it */
+html:has(.nav-overlay.is-open) .case-logo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body[data-project='void303'] { --case-logo: #78f702; }        /* its acid green, on black */
+body[data-project='vu'] { --case-logo: #000000; }             /* solid black, on off-white */
+body[data-project='lucien'] { --case-logo: #fce5a5; }         /* the warm gold of its titles, on night blue */
+body[data-project='the-alchemist'] { --case-logo: #d6a24a; }  /* amber, from the sequence frames */
+body[data-project='mother-tracker'] { --case-logo: #f3c11b; } /* its yellow, on near-black */
