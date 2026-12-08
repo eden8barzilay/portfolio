@@ -199,29 +199,37 @@
   opacity: 0;
 }
 
-/* the scroll cue (2026-12-08): a slender arrow, a hairline stem with a small chevron, in the
-   room's off-white; it glides a little way down and fades, again and again, unhurried. The same
-   42px tall as the line it replaces, so it sits exactly where that did. A soft wine shadow keeps
-   it legible over the lighter parts of the photograph. */
-.room__invite-arrow {
+/* the scroll cue (2026-12-08): a minimal mouse, the gesture rather than a direction. A hairline
+   outline in the room's off-white, its wheel rolling down and fading, again and again, unhurried;
+   the body stays still. The same 42px tall box as before, so it sits exactly where the cue did.
+   A soft wine shadow keeps it legible over the lighter parts of the photograph. */
+.room__invite-mouse {
   display: block;
-  width: 14px;
+  width: 22px;
   height: 42px;
   overflow: visible;
   fill: none;
   stroke: var(--color-off-white);
   stroke-width: 1.3;
   stroke-linecap: round;
-  stroke-linejoin: round;
   filter: drop-shadow(0 0 5px rgba(28, 6, 9, 0.55));
-  animation: room-cue 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
-@keyframes room-cue {
-  0% { transform: translateY(-6px); opacity: 0; }
-  30% { opacity: 0.95; }
-  70% { opacity: 0.95; }
-  100% { transform: translateY(8px); opacity: 0; }
+.room__invite-body {
+  opacity: 0.9;
+}
+
+.room__invite-wheel {
+  stroke-width: 1.8;
+  animation: room-wheel 2.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+/* the wheel is seen most of the time: it rolls down and fades, then comes back in at the top */
+@keyframes room-wheel {
+  0%, 12% { transform: translateY(0); opacity: 1; }
+  62% { transform: translateY(7px); opacity: 0; }
+  72% { transform: translateY(0); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
 }
 
 /* ---- controls (only once the collection is up) ---- */
@@ -699,9 +707,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .room__invite-arrow {
+  .room__invite-wheel {
     animation: none;
-    opacity: 0.9;
   }
   .room__fb-disc.is-on {
     animation-duration: 6s;
