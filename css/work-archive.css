@@ -132,6 +132,9 @@
   /* size: the display step of the type scale (css/atelier.css) */
   letter-spacing: 0.005em;
   text-transform: uppercase;
+  /* Cormorant's default figures are old-style, so the 3s of VOID303 dropped below the baseline;
+     its own lining figures sit on the capitals' baseline at cap height */
+  font-variant-numeric: lining-nums;
   text-align: center;
   white-space: nowrap;
   transition: color 0.5s var(--ease-out), opacity 0.5s var(--ease-out);
