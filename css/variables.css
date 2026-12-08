@@ -30,8 +30,8 @@
 
   /* ---------- Type ---------- */
   --font-sans: 'Neue Montreal', 'Helvetica Neue', Arial, sans-serif;
-  /* Newsreader on the homepage; the project pages only load Fraunces, so they keep it for now */
-  --font-serif: 'Newsreader', 'Fraunces', 'Times New Roman', serif;
+  /* the serif voice of the whole site (2026-12-08); every page loads it from Google Fonts */
+  --font-serif: 'Cormorant Garamond', 'Times New Roman', serif;
   /* the logo keeps its own face (index.html loads this one weight just for it) */
   --font-logo: 'Fraunces', 'Times New Roman', serif;
 

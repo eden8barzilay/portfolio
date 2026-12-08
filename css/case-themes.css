@@ -142,7 +142,7 @@ body[data-project='the-alchemist'] {
    and title (2026-12-08, was Fraunces Light); Neue Montreal for every paragraph, label, note and
    control, at one weight. */
 body[data-project='the-alchemist'] {
-  --cs-font-display: 'Cormorant Garamond', var(--font-serif);
+  --cs-font-display: var(--font-serif);
   --cs-title-weight: 400;
   --cs-font-body: var(--font-sans);
   --cs-font-label: var(--font-sans);

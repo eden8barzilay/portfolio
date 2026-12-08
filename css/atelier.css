@@ -18,17 +18,17 @@
 
   TYPE: two voices. The serif is for headlines and short expressive moments only; every running
   text, of any length, is the sans, in one size and one weight.
-    Display   Instrument Serif (roman + italic). Sentence case; the emphasis in italic (gold leaf
+    Display   Cormorant Garamond (roman + italic). Sentence case; the emphasis in italic (gold leaf
               on the dark chapters, wine on the light ones). Project names alone in capitals.
     Text      Neue Montreal 400. Body, the introduction, navigation, labels, controls.
     Logo      Fraunces, THE logo only; not touched here.
 
       role        face                 size (clamp)            lh     tracking   used for
-      headline    Instrument Serif     2.6 → 7.25 rem          1.04   -0.012em   prologue, Side A, Selected work,
+      headline    Cormorant Garamond   2.6 → 7.25 rem          1.04   -0.012em   prologue, Side A, Selected work,
                                                                                  interlude, About
-      display     Instrument Serif     1.9 → 3.75 rem          1.08   -0.01em    project names, the pull quote,
+      display     Cormorant Garamond   1.9 → 3.75 rem          1.08   -0.01em    project names, the pull quote,
                                                                                  the footer line
-      title       Instrument Serif     1.5 → 2.4 rem           1.15    0         the tracks, the name in the intro
+      title       Cormorant Garamond   1.5 → 2.4 rem           1.15    0         the tracks, the name in the intro
       intro       Neue Montreal 400    1.2 → 1.5 rem           1.5     0         the prologue's one sentence
       body        Neue Montreal 400    1.0625 rem              1.7     0         all running text
       label       Neue Montreal caps   0.72 rem                1.4    +0.14em    kickers, numbers, captions
@@ -90,7 +90,7 @@ body[data-page='home'] {
   --cream-line: rgba(243, 236, 223, 0.16);
   --color-paper: var(--paper);
 
-  --font-display: 'Instrument Serif', 'Times New Roman', serif;
+  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-serif: var(--font-display);
 
   /* THE TYPE SCALE (see the table above). Three serif sizes, one text size, one label size. */
@@ -267,7 +267,7 @@ body[data-page='home'] .sticky-name .sticky-name__hello {
   opacity: calc(var(--hello, 1) * 0.92);
 }
 
-/* the role under the logo: the same serif italic as "Hi, I'm" */
+/* the role under the logo, in the serif italic */
 body[data-page='home'] .sticky-name .sticky-name__aside {
   /* opened up, airy; the tracking also adds space after the last letter, so the same space before
      the first keeps the line optically centred under the logo */

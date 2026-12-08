@@ -25,10 +25,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Type (the system is css/atelier.css):
-       Instrument Serif: the display voice, used sparingly (statements, section titles, project names).
+       Cormorant Garamond: the display voice, used sparingly (statements, section titles, project names).
        Neue Montreal (self-hosted, css/fonts.css): everything you read and use (body, nav, labels).
        Fraunces 400: only THE logo (--font-logo), untouched. -->
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet" />
   <!-- Frank Ruhl Libre: only the seven Hebrew letters on the synesthesia note (subset by text=) -->
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&text=%D7%90%D7%91%D7%92%D7%93%D7%94%D7%95%D7%96&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="/build/assets/room/frames/hi/001.jpg" fetchpriority="high" />
@@ -67,7 +67,6 @@
          First screen: one line of welcome + the logo, set on the wall left of the pictures; on
          scroll the line fades, then the logo shrinks into the top-left corner (stickyName.js). -->
     <div class="sticky-name" data-sticky-name>
-      <span class="t-label sticky-name__hello" data-name-hello aria-hidden="true">Hi, I’m</span>
       <span class="t-label sticky-name__aside" data-name-aside aria-hidden="true">Visual designer &amp; storyteller</span>
       <a class="sticky-name__link" href="/" data-name-link aria-label="Eden Barzilay, back to top">
         <!-- THE logo: the same .logo markup is used once more, in the footer -->
@@ -82,7 +81,7 @@
          A tall section with a pinned stage: scrolling moves a camera from the wide room to the
          turntable, where the record collection can be browsed and played. -->
     <section class="room" id="hero" aria-label="Listening room" data-tone="#1c0609">
-      <h1 class="sr-only">Hi, I’m Eden Barzilay, visual designer &amp; storyteller</h1>
+      <h1 class="sr-only">Eden Barzilay, visual designer &amp; storyteller</h1>
 
       <div class="room__stage" data-room-stage tabindex="-1">
         <!-- the camera path: the first frame of the move is here so it paints straight away; the
