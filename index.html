@@ -94,9 +94,12 @@
         <div class="room__vignette" aria-hidden="true"></div>
 
         <!-- No type over the hero: the first screen is the logo ("Welcome, I'm" + the name, in the
-             sticky-name block above). The scroll cue is a line only. -->
+             sticky-name block above). The scroll cue is a small arrow only, no words. -->
         <p class="room__invite" data-room-invite aria-hidden="true">
-          <span class="room__invite-line"></span>
+          <svg class="room__invite-arrow" viewBox="0 0 14 42" width="14" height="42" focusable="false">
+            <path d="M7 2 V39" />
+            <path d="M2 34 L7 39 L12 34" />
+          </svg>
         </p>
 
         <!-- Shown once the collection is up -->
