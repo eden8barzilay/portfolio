@@ -440,6 +440,14 @@ body[data-page='home'] .statement__text {
   text-wrap: balance;
   /* 2026-12-07: the same size as "Behind the visuals…" (.interlude__line) */
   font-size: calc(var(--fs-headline) * 0.88); /* 2026-12-08: up from 0.8, a little more present */
+  line-height: 1.1; /* 2026-12-08: the two lines a touch closer (with the column below; was ~1.27 apart) */
+}
+
+/* the line reveal's masks: a flex column, so their negative margins cannot collapse and open the
+   lines apart (as .tracks__title, .about__intro and .footer__line) */
+body[data-page='home'] :is(.statement__text, .about__quote):has(.reveal-mask-line-mask, .reveal-line-mask) {
+  display: flex;
+  flex-direction: column;
 }
 
 /* ============================================================================
@@ -676,8 +684,9 @@ body[data-page='home'] .about__quote {
   grid-column: 6 / -1;
   grid-row: 3;
   max-width: 15em;
-  margin: clamp(4rem, 8vw, 6.5rem) 0;
-  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  /* 2026-12-08: closer to the paragraphs around it (was 4 → 6.5rem, plus 1.75 → 2.5rem above) */
+  margin: clamp(3rem, 6vw, 4.75rem) 0;
+  padding-top: clamp(1rem, 2vw, 1.75rem);
   text-wrap: balance;
   color: var(--ink);
   /* (no bar above the question: the About section has no lines; the space alone sets it apart) */
@@ -1109,6 +1118,6 @@ body[data-page='home'] .nav-overlay__link {
 }
 
 /* About (2026-12-08): the reading column a touch closer, line to line (was the shared 1.7) */
-body[data-page='home'] :is(.about__body, .about__body p) {
+body[data-page='home'] :is(.about__body, .about__body p, .about__coda, .about__coda p) {
   line-height: 1.6;
 }
