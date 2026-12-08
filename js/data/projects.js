@@ -929,7 +929,7 @@ export const projects = [
       // The closing film: the final title sequence (האלכימאי.mp4) with its soundtrack, the last thing in the case study
       {
         id: 'film',
-        title: 'הפתיח', // Hebrew, as asked (2026-12-07); set in Frank Ruhl Libre (css/case-themes.css)
+        title: 'The Title Sequence',
         kind: 'closing',
         panels: [
           {

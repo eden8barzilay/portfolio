@@ -138,12 +138,12 @@ body[data-project='the-alchemist'] {
   background-attachment: fixed;
 }
 
-/* One type system across the whole case study (2026-12-06): Fraunces Light for every heading,
-   caption name and title; Neue Montreal for every paragraph, label, note and control, at one weight.
-   (Before, the first paragraph of each section was set in the serif and the rest in the sans.) */
+/* One type system across the whole case study: Cormorant Garamond for every heading, caption name
+   and title (2026-12-08, was Fraunces Light); Neue Montreal for every paragraph, label, note and
+   control, at one weight. */
 body[data-project='the-alchemist'] {
-  /* Frank Ruhl Libre only draws the Hebrew film title (Fraunces has no Hebrew letters) */
-  --cs-font-display: 'Fraunces', 'Frank Ruhl Libre', var(--font-serif);
+  --cs-font-display: 'Cormorant Garamond', var(--font-serif);
+  --cs-title-weight: 400;
   --cs-font-body: var(--font-sans);
   --cs-font-label: var(--font-sans);
 }
@@ -158,8 +158,7 @@ body[data-project='the-alchemist'] .panel__body p + p {
 
 body[data-project='the-alchemist'] :is(.panel__title, .tile__name, .next__title) {
   font-family: var(--cs-font-display);
-  font-weight: 300;
-  font-variation-settings: 'opsz' 72;
+  font-weight: 400; /* Cormorant's Light is too thin to read on the dark sand background */
 }
 
 body[data-project='the-alchemist'] :is(.panel__lead, .panel__note, .panel__meta dt, .panel__meta dd, .hud, .panel__hint, .pm__zoom) {
