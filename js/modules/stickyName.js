@@ -31,6 +31,19 @@ const clamp = (v) => Math.min(1, Math.max(0, v));
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const lerp = (a, b, t) => a + (b - a) * t;
 
+// how far the first letter's ink sits right of where its text starts (the side bearing), in px
+let inkCtx;
+function inkLeft(el, px) {
+  const cs = getComputedStyle(el);
+  let text = el.textContent.trim();
+  if (cs.textTransform === 'uppercase') text = text.toUpperCase();
+  inkCtx ||= document.createElement('canvas').getContext('2d');
+  if (!inkCtx || !text) return 0;
+  inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${px}px ${cs.fontFamily}`;
+  inkCtx.textAlign = 'left';
+  return -inkCtx.measureText(text[0]).actualBoundingBoxLeft || 0;
+}
+
 export function initStickyName(wrap, hero) {
   const link = wrap.querySelector('[data-name-link]');
   const hello = wrap.querySelector('[data-name-hello]');
@@ -83,12 +96,32 @@ export function initStickyName(wrap, hero) {
       hello.style.top = `${big.y - hello.offsetHeight - lineH * 0.3}px`;
     }
     if (aside) {
-      // the role: in the same display italic as the line above, centred under the name. Raised
-      // (2026-12-06) to nearly the size of "Hi, I'm" so the profession is read at first glance
+      // the role: in the same display italic as the line above. Raised (2026-12-06) to nearly the
+      // size of "Hi, I'm" so the profession is read at first glance. Aligned (2026-12-08) to the
+      // left edge of "BARZILAY": the ink of its B, not the text box, meets the ink of the role's V
       const lineH = (h * bs) / 2;
       aside.style.fontSize = `${Math.min(29, Math.max(18, lineH * 0.35)).toFixed(2)}px`;
-      aside.style.left = `${cx}px`;
       aside.style.top = `${big.y + h * bs + lineH * 0.26}px`;
+      const surname = link.querySelectorAll('.logo__line')[1];
+      if (surname) {
+        // where the surname's text starts inside the logo, at the logo's natural (unscaled) size
+        const linkRect = link.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(surname);
+        const textRect = range.getBoundingClientRect();
+        const now = linkRect.width / w || 1; // the scale the logo is drawn at right now
+        const textX = (textRect.left - linkRect.left) / now + inkLeft(surname, fontPx);
+        const asideStyle = getComputedStyle(aside);
+        const asidePx = parseFloat(asideStyle.fontSize);
+        const pad = parseFloat(asideStyle.paddingLeft) || 0;
+        let x = big.x + textX * bs - pad - inkLeft(aside, asidePx);
+        // never past the right edge of a narrow screen
+        x = Math.min(x, W - aside.offsetWidth - margin);
+        aside.style.transform = 'none';
+        aside.style.left = `${x.toFixed(2)}px`;
+      } else {
+        aside.style.left = `${cx}px`;
+      }
     }
   }
 
